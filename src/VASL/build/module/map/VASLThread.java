@@ -258,11 +258,19 @@ public class VASLThread extends LOS_Thread implements KeyListener, GameComponent
                     if (aP instanceof Stack) {
                         for (PieceIterator pi = new PieceIterator(((Stack) aP).getPiecesIterator()); pi.hasMoreElements(); ) {
                             GamePiece p2 = pi.nextPiece();
+                            //steeple test
+                            if(p2.getName().equalsIgnoreCase("Steeple")){
+                                continue;
+                            }
                             if(p2.getProperty("overlay") != null){
                                 draggableOverlays.add(p2);
                             }
                         }
                     } else {
+                        //steeple test
+                        if(aP.getName().equalsIgnoreCase("Steeple")){
+                            continue;
+                        }
                         if(aP.getProperty("overlay") != null){
                             draggableOverlays.add(aP);
                         }
