@@ -51,12 +51,14 @@ import VASSAL.build.widget.PieceSlot;
 import VASSAL.configure.*;
 import VASSAL.counters.BasicPiece;
 import VASSAL.counters.Decorator;
+import VASSAL.counters.Embellishment;
 import VASSAL.counters.FreeRotator;
 import VASSAL.counters.GamePiece;
 import VASSAL.counters.Properties;
 import VASSAL.counters.Stack;
 import VASSAL.tools.DataArchive;
 import VASSAL.tools.ErrorDialog;
+import VASSAL.tools.SequenceEncoder;
 import VASSAL.tools.image.ImageUtils;
 import VASSAL.tools.imageop.Op;
 import VASSAL.tools.swing.SwingUtils;
@@ -118,6 +120,8 @@ public class ASLMap extends Map {
     private boolean keepCountersUpright = true;
     // basic names of the artillery request counters of the Korean War, the only ones without "OBA" in their name
     private static final Set<String> KOREAN_WAR_OBA_COUNTERS = Set.of("AR", "SR", "FFE", "VTE");
+    // for the pieces already checked, whether they show a direction through a layer turned with "cw" and "ccw"
+    private final java.util.Map<GamePiece, Boolean> directionLayerPieces = Collections.synchronizedMap(new WeakHashMap<>());
 
     public ASLMap() {
         super();
@@ -2410,14 +2414,16 @@ public class ASLMap extends Map {
 
     /**
      * @return true if with the view rotated the piece is shown upright instead of turning with the map (when the
-     * preference is on): the pieces without a covered arc, except the overlays and the counters with numbered sides,
-     * and only if square and centred on their position, so that the area where they can be clicked does not change
+     * preference is on): the pieces without a covered arc, except the overlays, the counters with numbered sides and
+     * those showing a direction through a layer, and only if square and centred on their position, so that the area
+     * where they can be clicked does not change
      */
     public boolean keepsUpright(GamePiece piece) {
         if (!isViewRotated() || !keepCountersUpright || piece instanceof Stack) {
             return false;
         }
-        if (Decorator.getDecorator(piece, FreeRotator.class) != null || isOverlay(piece) || hasNumberedSides(piece)) {
+        if (Decorator.getDecorator(piece, FreeRotator.class) != null || isOverlay(piece) || hasNumberedSides(piece) ||
+                hasDirectionLayer(piece)) {
             return false;
         }
         final Rectangle r = piece.getShape().getBounds();
@@ -2434,6 +2440,39 @@ public class ASLMap extends Map {
         final Object basicName = piece.getProperty(BasicPiece.BASIC_NAME);
         return name.contains("Sniper") || name.contains("OBA") ||
             (basicName != null && KOREAN_WAR_OBA_COUNTERS.contains(basicName.toString()));
+    }
+
+    /**
+     * @return true for the counters that show a direction on the map through a layer turned with "cw" and "ccw"
+     * commands instead of a covered arc, e.g. the wind direction, the bridges and the VBM hexside markers: they have
+     * to turn with the map as the counters with a covered arc do. The result is kept for each piece, as it does not
+     * change while the piece exists.
+     */
+    private boolean hasDirectionLayer(GamePiece piece) {
+        return directionLayerPieces.computeIfAbsent(piece, p -> {
+            for (GamePiece trait = p; trait instanceof Decorator; trait = ((Decorator) trait).getInner()) {
+                if (trait instanceof Embellishment && isDirectionLayer(((Embellishment) trait).myGetType())) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    /** @return true if the type of a layer has "cw" and "ccw" as its increase and decrease commands */
+    private static boolean isDirectionLayer(String layerType) {
+        if (!layerType.startsWith(Embellishment.ID)) {
+            return false;
+        }
+        final SequenceEncoder.Decoder st = new SequenceEncoder.Decoder(layerType.substring(Embellishment.ID.length()), ';');
+        st.nextToken("");  // activate command
+        st.nextToken("");  // activate modifiers
+        st.nextToken("");  // activate key
+        final String increaseCommand = st.nextToken("");
+        st.nextToken("");  // increase modifiers
+        st.nextToken("");  // increase key
+        final String decreaseCommand = st.nextToken("");
+        return "cw".equals(increaseCommand) && "ccw".equals(decreaseCommand);
     }
 
     /**
