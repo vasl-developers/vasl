@@ -1109,7 +1109,9 @@ public class ASLChatter extends VASSAL.build.module.Chatter
 
         create();
 
-        // font pref
+        //ToDo delete this before 675 is released; just commented out for now to make sure removing it doesn't break anything
+        //could not get this to work securely with github
+        /*// font pref
         FontConfigurer chatFontConfigurer = (FontConfigurer) modulePrefs.getOption("ChatFont");
         if (chatFontConfigurer == null) {
             chatFontConfigurer = new FontConfigurer(CHAT_FONT, Resources.getString("Chatter.chat_font_preference")); //$NON-NLS-1$ //$NON-NLS-2$
@@ -1125,7 +1127,7 @@ public class ASLChatter extends VASSAL.build.module.Chatter
             send("Under the 'Help' menu, click on Submit Suggestions and fill out the form!");
             send(" ");
         });
-        chatFontConfigurer.fireUpdate();
+        chatFontConfigurer.fireUpdate();*/
 
         // buttons font pref
         FontConfigurer buttonsFontConfigurer = (FontConfigurer) modulePrefs.getOption("ButtonFont");
