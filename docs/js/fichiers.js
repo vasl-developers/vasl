@@ -326,8 +326,8 @@ async function openGameFile(file){
     netPartieChargee();
     // Qui joue ? Ce que l'on voit et ce que l'on peut toucher en dépend.
     identifierJoueur();
-    // GameState.loadGame : « Replay commencing. Begin new log file? »
-    proposerLog(true);
+    // Pas de « Begin new log file? » à l'ouverture (GameState.loadGame) :
+    // le log se commence à la demande, par le bouton de l'enregistrement.
   } catch(err){
     chatLog('❌ Lecture impossible : ' + (err && err.message ? err.message : err));
     console.error(err);
@@ -340,7 +340,7 @@ async function chargerPartie(texte, label, annexes){
   const boards = _parseBoardSegment(texte);
   if(!boards.length){ chatLog(`⚠️ Aucun board dans ${label}`); return false; }
   fermerLog();
-  document.title = 'VASLweb 1.13 — ' + label;
+  document.title = 'VASLweb 1.14 — ' + label;
   chatLog(`🗺️ ${label} — boards : `
     + boards.map(b => b.name + (b.reversed ? ' (retourné)' : '')).join(', '));
   // PersistElevation sert à composer les boards : lu ici, avant

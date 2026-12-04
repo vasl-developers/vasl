@@ -601,7 +601,7 @@ function rectsPile(s, deplie){
   const dx = m.disabled ? 0 : (deplie ? m.exSepX : m.unexSepX) * SC;
   const dy = m.disabled ? 0 : (deplie ? m.exSepY : m.unexSepY) * SC;
   const quart = _rotVue % 180 !== 0;
-  const out = [];
+  const ecran = [];
   let prec = null;
   for(const p of s){
     const w = p.larg || p.sz, h = p.haut || p.sz;
@@ -613,11 +613,42 @@ function rectsPile(s, deplie){
       x = dx > 0 ? prec.x + dx : dx < 0 ? prec.x + prec.w - W + dx : prec.x + prec.w/2 - W/2;
       y = dy > 0 ? prec.y + prec.h - H - dy : dy < 0 ? prec.y - dy : prec.y + prec.h/2 - H/2;
     }
-    prec = {x, y, w: W, h: H};
-    const c = _ecartVersCarte(x + W/2, y + H/2);
-    out.push({x: s[0].x * SC + c.x - w/2, y: s[0].y * SC + c.y - h/2, w, h});
+    ecran.push(prec = {x, y, w: W, h: H});
   }
-  return out;
+  // Pile repliée qui mêle des pions « Location » (Smoke, Residual FP,
+  // Fire Lane, Blaze, Foxhole…) et d'autres pions : les premiers sont
+  // décalés de 15 px vers la gauche, pour laisser voir les unités
+  // (ASLStackMetrics.getContents). Le décalage suit l'écran, comme les
+  // autres écarts de la pile.
+  if(!deplie){
+    const lieux = s.map(_pionLieu);
+    if(lieux.includes(true) && lieux.includes(false))
+      lieux.forEach((l, i) => { if(l) ecran[i] = {...ecran[i], x: ecran[i].x - DECALAGE_LIEU * SC}; });
+  }
+  return s.map((p, i) => {
+    const w = p.larg || p.sz, h = p.haut || p.sz, e = ecran[i];
+    const c = _ecartVersCarte(e.x + e.w/2, e.y + e.h/2);
+    return {x: s[0].x * SC + c.x - w/2, y: s[0].y * SC + c.y - h/2, w, h};
+  });
+}
+
+// Pion « Location » de VASL (ASLProperties.LOCATION) : il porte le trait
+// Marker « Location », souvent par un prototype. Lu une fois par TYPE
+// (par segment pour un pion sans TYPE), tant que les prototypes de la
+// base ne changent pas.
+const DECALAGE_LIEU = 15;
+const _lieuParType = new WeakMap();
+function _pionLieu(p){
+  const k = p.typeRef || p, protos = (_bdd && _bdd.protos) || null;
+  const m = _lieuParType.get(k);
+  if(m && m.protos === protos && (p.typeRef || m.seg === p.seg)) return m.oui;
+  let oui = false;
+  try {
+    const ts = tsPion(p);
+    oui = !!ts && ts.typ.some(t => /^mark;Location(;|$)/.test(t.replace(/\\/g, '')));
+  } catch(e){}
+  _lieuParType.set(k, {protos, seg: p.typeRef ? null : p.seg, oui});
+  return oui;
 }
 
 function rendrePile(k, tous){

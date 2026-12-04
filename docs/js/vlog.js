@@ -183,6 +183,9 @@ function _avancerLog(muet, precadre){
   // positions relevées avant le coup.
   _instantanes[_logPos].mvt = typeof _photoMvt === 'function' ? _photoMvt() : null;
   const avantMvt = typeof _avantRelecture === 'function' ? _avantRelecture(etape) : null;
+  // Lignes que le coup écrit au chat : un recul les rappellera.
+  const journal = document.getElementById('journal');
+  const nLignes = journal.children.length;
   _relecture = true;
   try { rejouerLog(etape); } finally { _relecture = false; }
   if(avantMvt) try { compterRelecture(etape, avantMvt); }
@@ -195,6 +198,8 @@ function _avancerLog(muet, precadre){
     for(const c of _cmdsConsignees(etape)) _logCmd(c);
   } finally { _etapeLog = false; _mParPion = new Map(); }
   _actionOuverte = false;
+  _instantanes[_logPos].textes = [...journal.children].slice(nLignes)
+    .map(e => e.textContent.trim()).filter(Boolean);
   _logPos++;
   if(!_rendreDiffere){ rendreToutes(); if(_pileSel) afficherPile(); }
   // Les pions touchés par le coup sont signalés, et la vue les rejoint.
@@ -250,9 +255,34 @@ function reculerLog(muet){
     majBoutons();
   }
   if(!_rendreDiffere){ rendreToutes(); if(_pileSel) afficherPile(); }
-  if(!muet) signalerCoup(photo);
+  if(!muet){
+    const c = signalerCoup(photo);
+    // Un Flare là où la carte a changé, et le coup défait écrit au chat.
+    if(c.cibles.length) montrerFlare(c.cibles[0].x, c.cibles[0].y, true);
+    chatLog('↩️ Retour arrière : ' + _decrireRecul(snap.textes, c, _logPos + 1));
+  }
   majBarreLog();
   return true;
+}
+
+// Le coup défait : ce qu'il avait écrit au chat ; sinon, ce que le recul
+// a changé sur la carte.
+function _decrireRecul(textes, c, n){
+  if(textes && textes.length){
+    const t = textes.join(' · ');
+    return t.length > 300 ? t.slice(0, 299) + '…' : t;
+  }
+  const noms = l => {
+    const v = [...new Set(l.map(p => p.nom).filter(Boolean))];
+    return v.slice(0, 4).join(', ') + (v.length > 4 ? ` (+${v.length - 4})` : '');
+  };
+  const parts = [];
+  const revenus = c.arrives.filter(p => c.photo.has(p)), remis = c.arrives.filter(p => !c.photo.has(p));
+  if(revenus.length) parts.push('déplacement annulé — ' + noms(revenus));
+  if(remis.length) parts.push('remis sur la carte — ' + noms(remis));
+  if(c.retires.length) parts.push('retiré de la carte — ' + noms(c.retires));
+  if(c.modifies.length) parts.push('état rétabli — ' + noms(c.modifies));
+  return parts.length ? parts.join(' ; ') : `coup ${n} (sans changement visible sur la carte)`;
 }
 
 // Plusieurs coups d'un coup (⏮, ⏭) : un seul rendu, à la fin.
@@ -298,8 +328,9 @@ function signalerCoup(photo, sansCadrer){
   }
   // La vue se centre sur l'action : là où les pions arrivent, sinon là où
   // ils ont été retirés ou modifiés.
-  const cibles = arrives.length ? arrives : retires.length ? retires : modifies;
-  if(cibles.length && !sansCadrer) cadrerSur(cibles.map(p => ({x: p.x, y: p.y})));
+  const cibles = (arrives.length ? arrives : retires.length ? retires : modifies).map(p => ({x: p.x, y: p.y}));
+  if(cibles.length && !sansCadrer) cadrerSur(cibles);
+  return {arrives, modifies, retires, cibles, photo};
 }
 
 // Centre la vue sur des points (pixels natifs) avec un zoom qui montre

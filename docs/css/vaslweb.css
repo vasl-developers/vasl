@@ -51,7 +51,15 @@ body[data-terminal=tactile]{--cible:44px}
 /* Vignette d'un board (Pick new boards) : un liseré pour le détacher du fond. */
 .act img.icBoard{border:1px solid #3a3a30;border-radius:2px;box-sizing:border-box}
 .act.actif{border-color:var(--accent);color:var(--accent)}
-.act.enreg.actif{border-color:#c03a3a;color:#ff8a8a}
+.act.enreg.actif{border-color:#c03a3a;color:#fff;background:#c03a3a;animation:clignoteRec 1s steps(1,end) infinite}
+@keyframes clignoteRec{50%{opacity:.35}}
+/* Témoin REC : point rouge clignotant en bas à droite de la carte. */
+#temoinRec{position:absolute;z-index:60;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;
+  background:rgba(0,0,0,.6);color:#fff;border-radius:12px;font:700 12px/16px system-ui,sans-serif;
+  letter-spacing:.06em;pointer-events:none}
+#temoinRec .point{width:10px;height:10px;border-radius:50%;background:#ff2b2b;box-shadow:0 0 6px #ff2b2b;
+  animation:clignoteRec 1s steps(1,end) infinite}
+@media (prefers-reduced-motion:reduce){.act.enreg.actif,#temoinRec .point{animation:none}}
 .act.reseau.actif{border-color:#3c8f4a;color:#9fe0a8}
 .etiqAct{color:var(--doux);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
 .etiqAct.zoom{min-width:46px;text-align:center}
@@ -234,6 +242,7 @@ body[data-terminal=tactile]{--cible:44px}
 .iconeCmd{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:2px}
 .iconeCmd img{position:absolute;pointer-events:none}
 .iconeCmd .lbIcone{font-size:9px;line-height:1.1;text-align:center;white-space:normal}
+.iconeCmd .adjIcone{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);padding:0 2px;background:#fff;color:#000;font:bold 9px/1.1 sans-serif;pointer-events:none}
 .act.cmdEtat.actif{background:rgba(217,164,65,.30);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .act.cmdEtat.mixte{border-style:dashed;border-color:var(--accent)}
 /* Fenêtres (identification, réseau, log) : plein écran au doigt. */
@@ -314,12 +323,12 @@ body:not([data-terminal=pc]) .coteOnglets button.fermeCote{display:block}
 /* Affichage tactile : la colonne d'icônes est sur la droite de l'écran. */
 body[data-terminal=tactile] #chromeGauche{display:flex;flex-direction:column;background:var(--barre);order:9}
 body[data-terminal=tactile] #chromeGauche .navGauche.navBas{flex:1 1 0;min-height:0}
-/* LOS et LOS inv épinglées en tête de la colonne pendant l'enregistrement
-   d'un log : la roue défile dessous, du même côté de l'écran. */
-#chromeGauche .railEpingle{display:flex;flex-direction:column;align-items:center;gap:2px;width:var(--railMobile);
-  padding:calc(var(--marge-h) + 4px) calc(var(--marge-d) + 2px) 4px 2px;border-left:1px solid var(--bord);border-bottom:1px solid var(--bord)}
+/* Menu fixe au pied de la colonne (carte, chat, LOS, pions) :
+   la roue défile au-dessus, du même côté de l'écran. */
+#chromeGauche .railEpingle{display:flex;flex-direction:column;align-items:center;gap:2px;width:var(--railMobile);flex:none;
+  padding:4px calc(var(--marge-d) + 2px) calc(var(--marge-b) + 4px) 2px;border-left:1px solid var(--bord);border-top:1px solid var(--bord)}
 #chromeGauche .railEpingle .act.rail{flex:0 0 46px;width:46px;height:46px;margin:0}
-#chromeGauche .railEpingle:not([hidden]) + .navGauche.navBas{padding-top:4px}
+#chromeGauche .navGauche.navBas:has(+ .railEpingle){padding-bottom:4px}
 body[data-colonne=gauche] #chromeGauche .railEpingle{padding-left:calc(var(--marge-g) + 2px);padding-right:2px;border-left:none;border-right:1px solid var(--bord)}
 /* … ou à gauche, au choix de l'utilisateur (icône ⇄ de la colonne). */
 body[data-colonne=gauche] #chromeGauche{order:0}
@@ -749,6 +758,12 @@ body.maj .pion.immob{pointer-events:auto}
 /* Barre QC de l'affichage tactile : en haut, défilante sans fin. */
 .barreQCT.navBas{border-top:none;border-bottom:1px solid var(--bord);padding-top:2px;padding-bottom:2px;scroll-snap-type:none}
 #chromeHaut > .barreQCT:first-child{padding-top:calc(var(--marge-h) + 2px)}
+/* Ligne du haut : la palette des pions fixe à gauche, la barre QC défile à côté. */
+.ligneHaut{display:flex;align-items:center;background:var(--barre);border-bottom:1px solid var(--bord)}
+#chromeHaut > .ligneHaut:first-child{padding-top:var(--marge-h)}
+.ligneHaut > .barreQCT.navBas{flex:1;min-width:0;border-bottom:none}
+.ligneHaut > .act.rail.fixeHaut{flex:0 0 46px;width:46px;height:46px;margin:2px 2px 2px calc(var(--marge-g) + 4px)}
+.ligneHaut > .act.rail.fixeHaut::after{content:"";position:absolute;right:-3px;top:6px;bottom:6px;border-right:1px solid var(--bord)}
 .barreQCT .act.rail.qc{position:relative;flex:0 0 46px;width:46px;height:46px;cursor:default}
 .barreQCT .qcTri{position:absolute;right:3px;bottom:3px;height:auto!important;pointer-events:none}
 .menuQC.tactile{max-height:70vh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

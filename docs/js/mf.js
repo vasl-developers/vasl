@@ -1132,12 +1132,31 @@ function commandeSmoke(p, quoi, usage){
     e.push({pos: P.cle, vca: null, cout, lib: txt, etat: 'arret'});
     const x = exposantSmoke(p);
     rapport(`${nomRapport(p)} : ${_avecCout(txt, _texteMF(p, cout, [x && `exposant ${x}`]))}`);
+    // dr de placement (A24.1) : réussi si dr ≤ exposant ; le pion Smoke
+    // grenade est alors posé sur l'unité (pour Smoke ADJ, à glisser
+    // ensuite dans la Location adjacente).
+    const dr = lancerdr('Smoke').d;
+    const ex = parseInt(x, 10);
+    if(isNaN(ex) || dr <= ex) _poserSmokeGrenade(p, quoi === 'adj');
+    else rapport(`${nomRapport(p)} : ${txt} — dr ${dr} > exposant ${ex}, pas de Smoke`);
   }
   const etapes = e;
   _histoJs(() => {
     if(p.mvt && p.mvt.etapes === etapes) etapes.length = n0;
     if(!avait && p.mvt && p.mvt.etapes.length <= 1) delete p.mvt;
   });
+}
+// Pion « Smoke grenade » du module (MS/Smk12.svg), posé au sommet de la
+// pile de l'unité, le même pour Smoke ADJ (sans label) : il reste à le
+// glisser dans la Location adjacente.
+const _slotSmokeGrenade = () => _bdd && [..._bdd.parGpid.values()].find(y => y.n === 'Smoke' && /Smk12\.svg/.test(y.cmd) && !/Smk2gr\.svg/.test(y.cmd));
+function _poserSmokeGrenade(p, adj){
+  const x = _slotSmokeGrenade();
+  const def = x && developperDefinition(x.cmd);
+  if(!def){ chatLog('⚠️ Pion Smoke grenade introuvable dans la base VASL'); return null; }
+  const q = poserTraits(def.T, def.S, p.x, p.y, p, 0);
+  rapport(`${nomRapport(p)} : Smoke grenade${adj ? ' ADJ' : ''} posé en ${lieu(p.x, p.y)}`);
+  return q;
 }
 // Entrées du menu : Smoke Hex / Smoke ADJ pour une escouade à exposant,
 // à pied ; sD, sM, sP, sN pour un véhicule qui en est équipé, et Smoke

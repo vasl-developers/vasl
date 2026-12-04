@@ -335,10 +335,9 @@ async function _reprendrePartieGardee(){
   }
 }
 
-// queryNewLogFile : à l'ouverture d'une partie et à la fin d'une
-// relecture, VASSAL propose un nouveau log, sauf si l'on a choisi de
-// ne plus être interrogé (préférences PromptNewLogAtStart et
-// PromptNewLogEnd).
+// queryNewLogFile : à la fin d'une relecture, VASSAL propose un nouveau
+// log, sauf si l'on a choisi de ne plus être interrogé (préférence
+// PromptNewLogEnd). VASLweb ne le propose plus à l'ouverture d'une partie.
 const CLE_LOG_DEBUT = 'aslweb.PromptNewLogAtStart', CLE_LOG_FIN = 'aslweb.PromptNewLogEnd';
 function proposerLog(auDebut){
   if(enregistreLog() || !_source) return;
@@ -366,7 +365,7 @@ function _fenetreLog(titre, corps, brancher){
   brancher(w);
 }
 
-function majBoutons(){ rafraichirActions(['vsav', 'log', 'logTxt', 'losEpingle', 'boards']); }
+function majBoutons(){ rafraichirActions(['vsav', 'log', 'logTxt', 'boards']); majTemoinRec(); }
 
 // Piles de la carte de jeu, d'après l'état courant. VASL écrit aussi les
 // piles d'un seul pion. La couche (@@n) est celle de la pièce du fond
