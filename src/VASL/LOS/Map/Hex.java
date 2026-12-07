@@ -808,7 +808,7 @@ public class Hex {
             return map.getGridElevation((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()+1 );
         }
         else if (map.onMap((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()- 1 )){
-            return map.getGridElevation((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()+1 );
+            return map.getGridElevation((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()-1 );
         }
         return map.getGridElevation((int)centerLocation.getLOSPoint().getX(), (int)centerLocation.getLOSPoint().getY() );
 
