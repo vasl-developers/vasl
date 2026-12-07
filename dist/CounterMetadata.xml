@@ -215,9 +215,9 @@
     <terrain name="Road" terrain="Paved Road"/>   <!-- Dirt/Paved has no effect on LOS -->
     <terrain name="Stone Rubble RB" terrain="Stone Rubble"/>
     <terrain name="Wood Rubble RB" terrain="Wooden Rubble"/>
-    <terrain name="Steeple Level 1" terrain="Steeple, Level 1" level="1"/>
-    <terrain name="Steeple Level 2" terrain="Steeple, Level 2" level="2"/>
-    <terrain name="Steeple" terrain="Steeple, Level 2" level="2"/>
+    //ToDo check if these are needed?
+    <terrain name="Steeple Level 1" terrain="Steeple, 1 level" level="1"/>
+    <terrain name="Steeple Level 2" terrain="Steeple, 2 level" level="2"/>
 
     //hexside
     <hexside name="Drift: 1 ca1" terrain="Hedge" ca="1"/>
@@ -599,7 +599,7 @@
     <buildingLevel name="Fort Bldg Level 1" level="1" position="above" />
     <buildingLevel name="Fort Bldg Level 2" level="2" position="above" />
     <buildingLevel name="Fort Bldg Level 3" level="3" position="above" />
-
+    <buildingLevel name="Steeple" level="-99" position="below"/>
     <roof name="Building Roof Level" position="above" />
 
     <buildingLevel name="Strongpoint Ground Level" level="0" position="above" />

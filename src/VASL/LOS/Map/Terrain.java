@@ -376,4 +376,12 @@ public class Terrain {
     public boolean isFactoryTerrain() {
         return LOSCategory == LOSCategories.FACTORY;
     }
+
+    /**
+     * @return true if the terrain is a roofless building
+     */
+    public boolean isSteeple(){
+
+        return (name.contains("Steeple"));
+    }
 }

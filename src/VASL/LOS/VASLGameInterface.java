@@ -19,6 +19,7 @@ package VASL.LOS;
 import VASL.LOS.Map.Bridge;
 import VASL.LOS.Map.Hex;
 import VASL.LOS.Map.Location;
+import VASL.LOS.Map.Terrain;
 import VASL.LOS.counters.*;
 import VASL.build.module.ASLMap;
 import VASL.counters.ASLProperties;
@@ -285,6 +286,10 @@ public class VASLGameInterface {
                     case TERRAIN:
                         // we assume there is only one terrain-type counter in a hex
                         terrainList.put(h, counter);
+                        // now create a "location" in the hex
+                        if (counter.getName().contains("Steeple")) {
+                            createLocationinHexForSteeple(h);
+                        }
                         break;
                     case HEXSIDE:
                         counter.setHexside(hexside);
@@ -561,6 +566,7 @@ public class VASLGameInterface {
     }
     public int getLevel(Hex hex) {
         // check there is a counter in the hex
+        //ToDo this is NOT working for Steeple counters Dec 26
         if(terrainList != null && terrainList.get(hex) != null) {
             // check the countermetadata has a level value
             if(terrainList.get(hex).getName().contains("Bridge")) {
@@ -861,5 +867,45 @@ public class VASLGameInterface {
         newLocation.setTerrain(LOSMap.getTerrain("Crest")); // use foxholes as all fortifications have the same LOS rules
         // location 'below' center location is the entrenchment
         location.setUpLocation((newLocation));
+    }
+
+    private void createLocationinHexForSteeple(Hex h) {
+        Location location = null; Location newLocation = null;
+        location = h.getCenterLocation();
+
+        // move to top level
+        int level = 0;
+        while (location.getUpLocation() != null) {
+            location = location.getUpLocation();
+            level = level + 1;
+        }
+        // set terrain
+        Terrain steepleterrain = null;
+        if (level+1 == 1){
+            steepleterrain = LOSMap.getTerrain("Steeple, 1 level");
+        } else {
+            steepleterrain = LOSMap.getTerrain("Steeple, 2 level");
+        }
+        // if Rooftop, replace with Steeple; else create new location
+        if(location.getTerrain().getName().contains("Rooftop")) {
+            location.setName("Steeple");
+            location.setTerrain(steepleterrain);
+        } else if(location.getTerrain().getName().contains("Steeple")) {
+            // do nothing
+        } else {
+            // create new location
+            final Location l = new Location(
+                    location.getName() + " Steeple ",
+                    level + 1,
+                    h.getCenterLocation().getLOSPoint(),
+                    h.getCenterLocation().getLOSPoint(),
+                    null,
+                    h,
+                    steepleterrain
+            );
+
+            location.setUpLocation(l);
+            l.setDownLocation(location);
+        }
     }
 }
