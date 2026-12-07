@@ -2773,8 +2773,9 @@ public class Map  {
            }
            else if (status.vaslGameInterface.getTerrain(status.tempHex)!= null) {
              // check for Rowhouse/Factory bar/breach counters
-             if (!getTerrain(status.vaslGameInterface.getTerrain(status.tempHex)).isRowhouseFactoryWallOrBreach()) {
-                   applyInterveningCounterValues(status);
+             if (!getTerrain(status.vaslGameInterface.getTerrain(status.tempHex)).isRowhouseFactoryWallOrBreach() &&
+                     !getTerrain(status.vaslGameInterface.getTerrain(status.tempHex)).isSteeple()) {
+                   applySourceTargetCounterValues(status);
              }
            }
         }
@@ -3149,7 +3150,6 @@ public class Map  {
         }
         if (status.vaslGameInterface.getLevel(status.targetHex) != -99 ) {
             status.targetElevation = status.vaslGameInterface.getLevel(status.targetHex);
-
         }
     }
 

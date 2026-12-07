@@ -1007,8 +1007,16 @@ public class Hex {
 
                     }
                     else {
+                        //ToDo need to add other similar terrain
+                        //add Steeple to name
+                        String newlocname = "";
+                        if (centerLocationTerrain.getName().contains("Steeple")){
+                            newlocname =  " Steeple";
+                        } else {
+                            newlocname = centerLocation.getName();
+                        }
                         final Location l = new Location(
-                                centerLocation.getName() + " Level " + level,
+                                newlocname + " Level " + level,
                                 level,
                                 centerLocation.getLOSPoint(),
                                 centerLocation.getLOSPoint(),
@@ -1080,8 +1088,8 @@ public class Hex {
                     level = level + 1;
                 }
                 // steeple test - don't add rooftop
-                if (!("Steeple, Level 1".equals(centerLocationTerrain.getName()) && level == 1) ||
-                        !("Steeple, Level 2".equals(centerLocationTerrain.getName()) && level == 2)) {
+                if (!("Steeple, 1 level".equals(centerLocationTerrain.getName()) && level == 1) &&
+                        !("Steeple, 2 level".equals(centerLocationTerrain.getName()) && level == 2)) {
                     if (centerLocationTerrain.getLOSCategory() == Terrain.LOSCategories.FACTORY) {
                         level = centerLocationTerrain.getHeight();
                     }
