@@ -6,6 +6,9 @@
       <Checkbox name="" >
          <entry name="Islands are Level 0 Open Ground" rule="07_BSO_L0Islands" text="Islands are Level 0 Open Ground"/>
       </Checkbox>
+      <Checkbox name="" >
+         <entry name="River is Level 0 Open Ground" rule="07_BSO_RiverIsL0" text="River is Level 0 Open Ground"/>
+      </Checkbox>
 	  <Checkbox name="" >
          <entry name="Hexrow 1 side is water" rule="07_BSO_Hexrow1SideisWater" text="Bd 7 hexrow 1 side is water"/>
       </Checkbox>
@@ -35,6 +38,9 @@
        </Checkbox>
 	<Checkbox name="">
          <entry name="Scenario U37 - Scheldt Fortress South" rule="SSO_U37_07" text="Bd7 Scen U37 SSO"/>
+       </Checkbox>
+	   	<Checkbox name="">
+         <entry name="Scenario J270 - Streets of Rostov" rule="SSO_J270" text="J270 SSO"/>
        </Checkbox>
   </Option>
   </SSRControls>
