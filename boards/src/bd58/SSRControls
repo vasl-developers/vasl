@@ -1,0 +1,9 @@
+<SSRControls>
+ <Option name="Board 58 Special Overlays">
+ 
+  <Checkbox name="">
+         <entry name="AP111: The Katanas Come Out At Night" rule="SSO_58_AP111" text="AP111 SSO"/>
+  </Checkbox>
+
+ </Option>
+</SSRControls>
