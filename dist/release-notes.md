@@ -14,7 +14,10 @@
  
 
 ## Improvements
- - Improvement 1: 2752 Clarify OffBoard Observer setup
+ 
+ - Improvement 1: Custom Turn/Reinforcement/Phase Wheel nationalities updated.
+ - Improvement 2: 2752 Clarify OffBoard Observer setup
+ 
 ---
 
 ## ⚠️ Compatibility Notes
