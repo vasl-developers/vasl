@@ -19,6 +19,9 @@
          <entry name="Scenario A78 - Prelude to Breakout" rule="SSO_40_A78" text="Bd40 Scen A78 SSO"/>
  </Checkbox>
  <Checkbox name="">
+         <entry name="AP102 - Better Late Than Never" rule="40_SSO_AP102" text="Bd40 Scen AP102 SSO"/>
+</Checkbox>
+<Checkbox name="">
          <entry name="Scenario ASLUG 9 - Sword Play" rule="SSO_40_ASLUG9" text="Bd40 Scen ASLUG9 SSO"/>
  </Checkbox>
  <Checkbox name="">
@@ -36,6 +39,7 @@
 <Checkbox name="">
          <entry name="U36 - Operation Switchback" rule="40_SSO_U36" text="Bd40 Scen U36 SSO"/>
 </Checkbox>
+
 
     </Option>
 </SSRControls>
