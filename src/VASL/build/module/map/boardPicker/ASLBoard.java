@@ -71,7 +71,7 @@ public class ASLBoard extends Board {
     private HashMap<String, Integer> startcroprow = new HashMap<String, Integer>();
     private HashMap<String, Integer> endcropcol = new HashMap<String, Integer>();
     private HashMap<String, Integer> endcroprow = new HashMap<String, Integer>();
-
+    private String boardType; // comes from v5boardVersions.xml
 
     protected BoardArchive VASLBoardArchive;
     private static final Logger logger = LoggerFactory.getLogger(ASLMap.class);
@@ -632,5 +632,12 @@ public class ASLBoard extends Board {
 
     public BoardArchive getVASLBoardArchive() {
         return VASLBoardArchive;
+    }
+
+    public void setBoardType(String bdtype){
+        boardType = bdtype;
+    }
+    protected String getBoardType(){
+        return boardType;
     }
 }

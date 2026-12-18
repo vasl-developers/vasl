@@ -105,7 +105,8 @@ public class Map  {
 
     // the hillocks
     private HashSet<Hillock> hillocks = new HashSet<Hillock>();
-
+    // used in losonoverlays
+    public HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain> inhhexes = new HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain>();
 
     /**
      * THIS CONSTRUCTOR IS USED BY LOSGUI ONLY; there is a separate constructor for use by VASL

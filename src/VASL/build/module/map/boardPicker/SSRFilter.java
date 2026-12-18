@@ -146,38 +146,40 @@ public class SSRFilter extends RGBImageFilter {
             String ruleName = entry.getKey();
 
             if (rules.contains(ruleName)) {
+                //handle special case
+                if (!(ruleName.contains("OrchardOutOfSeason") && rules.contains("PalmTrees"))) {
+                    ColorSSRule colorSSRule = boardArchive.getColorSSRules().get(ruleName);
 
-                ColorSSRule colorSSRule = boardArchive.getColorSSRules().get(ruleName);
+                    for (Map.Entry<String, String> entry1 : colorSSRule.getColorMaps().entrySet()) {
 
-                for (Map.Entry<String, String> entry1 : colorSSRule.getColorMaps().entrySet()) {
+                        int fromColor = 0;
+                        int toColor = 0;
+                        try {
+                            fromColor = colorValues.get(entry1.getKey());
+                            toColor = colorValues.get(entry1.getValue());
 
-                    int fromColor = 0;
-                    int toColor = 0;
-                    try {
-                        fromColor = colorValues.get(entry1.getKey());
-                        toColor = colorValues.get(entry1.getValue());
+                            if (fromColor >= 0 && toColor >= 0 && fromColor != toColor) {
 
-                        if (fromColor >= 0 && toColor >= 0 && fromColor != toColor) {
+                                if (!mappings.containsKey(fromColor)) {
+                                    mappings.put(fromColor, toColor);
+                                }
 
-                            if (!mappings.containsKey(fromColor)) {
-                                mappings.put(fromColor, toColor);
-                            }
+                                // Also apply this mapping to previous mappings
+                                if (mappings.containsValue(fromColor)) {
 
-                            // Also apply this mapping to previous mappings
-                            if (mappings.containsValue(fromColor)) {
-
-                                for (Entry<Integer, Integer> e : mappings.entrySet()) {
-                                    if (e.getValue() == fromColor)
-                                        e.setValue(toColor);
+                                    for (Entry<Integer, Integer> e : mappings.entrySet()) {
+                                        if (e.getValue() == fromColor)
+                                            e.setValue(toColor);
+                                    }
                                 }
                             }
-                        }
-                    } catch (Exception e) {
-                        if (colorValues.get(entry1.getKey()) == null){
-                            logger.warn("Board " + board.getName() + " missing color entry in color SSR mapping: " + entry1.getKey());
-                        }
-                        if (colorValues.get(entry1.getValue()) == null){
-                            logger.warn("Board " + board.getName() + " missing color entry in color SSR mapping: " + entry1.getValue());
+                        } catch (Exception e) {
+                            if (colorValues.get(entry1.getKey()) == null) {
+                                logger.warn("Board " + board.getName() + " missing color entry in color SSR mapping: " + entry1.getKey());
+                            }
+                            if (colorValues.get(entry1.getValue()) == null) {
+                                logger.warn("Board " + board.getName() + " missing color entry in color SSR mapping: " + entry1.getValue());
+                            }
                         }
                     }
                 }

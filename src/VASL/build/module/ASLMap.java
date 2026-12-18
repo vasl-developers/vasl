@@ -290,7 +290,6 @@ public class ASLMap extends Map {
         // Add OBObserver location
         if (VASLMap != null) {
             for (GameComponent gc : mod.getGameState().getGameComponents()) {
-                //String classname = gc.getClass().getName();
                 if (gc.getClass().getName() == "VASL.build.module.OBA") {
                     OBA oba = (OBA) gc;
                     oba.checkforOBO();
@@ -533,6 +532,10 @@ public class ASLMap extends Map {
      * - the Terrain Grid is updated to apply these types to building pixels
      * - Hex data is updated to include terrain type and create level locations as required
      */
+    //ToDo replace user input with method:
+    //1. test hex for building type wood or stone
+    //2. test if multi-level - either look for cellar or look for hexside
+    //3. user upLocation test to determine 1 Level or 2 Level
     private void doBuildingfix() {
         JFrame frame = new JFrame("Adding Overlays To LOS");
         frame.getContentPane().setLayout(new BoxLayout(frame.getContentPane(), BoxLayout.Y_AXIS));
@@ -962,7 +965,8 @@ public class ASLMap extends Map {
         public int overYfinish;  // botton side of overlay
         public LinkedList<VASL.LOS.Map.Hex> inherentTerrainHexesToCheckList = new LinkedList<>();
         public boolean preserveelevation;
-        HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain> inhhexes = new HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain>();
+        public String specialterrainchange = "";
+        //HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain> inhhexes = new HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain>();
 
 
         protected boolean checkIfMapImageTerrainIsInherent(){
@@ -977,9 +981,10 @@ public class ASLMap extends Map {
         }
     }
 
-    public VASL.LOS.Map.Map adjustLOSForOverlays(VASLBoard board, VASL.LOS.Map.Map losdata, boolean hexGridtest, boolean persistevelation) {
+    public VASL.LOS.Map.Map adjustLOSForOverlays(VASLBoard board, VASL.LOS.Map.Map losdata, boolean hexGridtest, boolean persistevelation, String specialterrainchange) {
         //ToDo check this still works with revised cropping and flipping
-        final LOSonOverlays losonoverlays = new LOSonOverlays();
+        LOSonOverlays losonoverlays = new LOSonOverlays();
+        losonoverlays.specialterrainchange = specialterrainchange;
         losonoverlays.newlosdata = losdata;
         losonoverlays.board = board;
         final Enumeration overlays = board.getOverlays();
@@ -1117,7 +1122,12 @@ public class ASLMap extends Map {
                             }
                         }
                     }
-
+                    //special case for OrchardOutOfSeason when terrain has been changed to Orchard
+                    if (losonoverlays.specialterrainchange.equals("OrchardOoS")) {
+                        if (terr.getName().equals("Orchard")) {
+                            terr = losonoverlays.newlosdata.getTerrain("Orchard, Out of Season");
+                        }
+                    }
                     // special case for transform where image does not change
                     terr = resetterraintypefortransform(losonoverlays.board.getTerrainChanges(), terr);
                     // special case for building overlays
@@ -1329,8 +1339,8 @@ public class ASLMap extends Map {
     }
 
     private void addOverlayInhTerrainToLOS(LOSonOverlays losonoverlays, ASLBoard board) {
-        for (Hex inhterrhex : losonoverlays.inhhexes.keySet()) {
-            final Integer terrtype = losonoverlays.inhhexes.get(inhterrhex).getType();
+        for (Hex inhterrhex : losonoverlays.newlosdata.inhhexes.keySet()) {
+            final Integer terrtype = losonoverlays.newlosdata.inhhexes.get(inhterrhex).getType();
             Rectangle s = inhterrhex.getHexBorder().getBounds();
             for (int i = (int) s.getX(); i < s.getX() + s.getWidth(); i++) {
                 for (int j = (int) s.getY(); j < s.getY() + s.getHeight(); j++) {
@@ -1822,19 +1832,19 @@ public class ASLMap extends Map {
                 // this is a fix to deal with hexside and hex center pixels which are transparent on overlay but contain terrain on map image
                 // that must be removed
                 if (!losonoverlays.inherentTerrainHexesToCheckList.contains(testhex)) {
-                    if (!losonoverlays.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
+                    if (!losonoverlays.newlosdata.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
                         //hack - ensure that the pixel is not close to a hexside as VASL geometry can put it in an adjacent hex
                         final Point hexcenter = losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony).getHexCenter();
                         final Double d = Math.sqrt(((Math.pow(hexcenter.x - losonoverlays.overpositionx, 2) + (Math.pow(hexcenter.y - losonoverlays.overpositiony, 2)))));
                         if (d < 15) {
-                            losonoverlays.inhhexes.put(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony), terr);
+                            losonoverlays.newlosdata.inhhexes.put(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony), terr);
                             doNonInherentToInherentFix(testhex, terraintype, terr, losonoverlays);
                         }
                     }
                 }
                 else {
-                    if (losonoverlays.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
-                        losonoverlays.inhhexes.remove(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony));
+                    if (losonoverlays.newlosdata.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
+                        losonoverlays.newlosdata.inhhexes.remove(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony));
                     }
                 }
 
