@@ -351,10 +351,17 @@ public class BoardArchive {
                 }
 
                 // terrain transformations - need to make all changes to Terrain and Elevation Grids then flip if necessary
+                //handle special case
+                String specialterrainchange = "";
+                String terrainchanges = board.getTerrainChanges();
+                if ((terrainchanges.contains("OrchardOutOfSeason") && (terrainchanges.contains("ShellholesToOrchards") || terrainchanges.contains("CragsToOrchards")))) {
+                    specialterrainchange = "OrchardOoS";
+                }
+
                 board.applyColorSSRulestoTerrainElevationGrids(VASLMap, sharedBoardMetadata.getLOSSSRules());
 
                 //add overlays to LOS
-                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, false, persistevelation);
+                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, false, persistevelation, specialterrainchange);
 
                 // AT THIS POINT ALL CHANGES HAVE BEEN MADE TO TERRAIN AND ELEVATION GRIDS
                 if (board.isReversed()) {
@@ -447,7 +454,7 @@ public class BoardArchive {
                 board.applyColorSSRulestoHexGrid(VASLMap, sharedBoardMetadata.getLOSSSRules());
 
                 // update hexGrid to include overlays changes
-                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, true, persistevelation);
+                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, true, persistevelation, "");
                 //ToDo check if either of this needs to be done for geo boards
                 // code added to enable rr embankments in RB and Partial Orchards
                 // set the rr embankments
@@ -568,7 +575,7 @@ public class BoardArchive {
                 board.applyColorSSRulestoTerrainElevationGrids(VASLMap, sharedBoardMetadata.getLOSSSRules());
 
                 //add overlays to LOS
-                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, false, persistelevation);
+                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, false, persistelevation, "");
 
                 // AT THIS POINT ALL CHANGES HAVE BEEN MADE TO TERRAIN AND ELEVATION GRIDS
                 if (board.isReversed()) {
@@ -622,7 +629,7 @@ public class BoardArchive {
                 board.applyColorSSRulestoHexGrid(VASLMap, sharedBoardMetadata.getLOSSSRules());
 
                 // update hexGrid to include overlays changes
-                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, true, persistelevation);
+                VASLMap = aslmap.adjustLOSForOverlays(board, VASLMap, true, persistelevation, "");
                 //ToDo check if either of this needs to be done
                 // code added to enable rr embankments in RB and Partial Orchards
                 // set the rr embankments

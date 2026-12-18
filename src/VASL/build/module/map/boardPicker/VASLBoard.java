@@ -30,6 +30,7 @@ import VASL.LOS.Map.Hex;
 import VASL.LOS.Map.Location;
 import VASL.LOS.Map.Map;
 import VASL.LOS.Map.Terrain;
+import VASL.build.module.map.boardArchive.ColorSSRule;
 import VASL.build.module.map.boardArchive.LOSSSRule;
 
 /**
@@ -179,7 +180,8 @@ public class VASLBoard extends ASLBoard {
             boolean changed = false; // changes made?
 
             // There is no explicit PTO rule so it has to be inferred so we don't miss Light Jungle
-            boolean PTO = false;
+            // Jungle on SK boards can be level 1 or 2 height depending on the scenario
+            boolean PTO = false; boolean SKJungle = false;
 
             // step through each SSR token
             final StringTokenizer st = new StringTokenizer(terrainChanges, "\t");
@@ -270,12 +272,32 @@ public class VASLBoard extends ASLBoard {
                         changed = true;
                         PTO = true;
                     } else if ("PalmTrees".equals(s)) {
-
                         changeGridTerrain(LOSData.getTerrain("Orchard"), LOSData.getTerrain("Palm Trees"), LOSData);
                         changeGridTerrain(LOSData.getTerrain("Orchard, Out of Season"), LOSData.getTerrain("Palm Trees"), LOSData);
                         changed = true;
                         PTO = true;
-                    } /*else if ("SwampToSwampPattern".equals(s)) {
+                    } else if ("OrchardsToCrags".equals(s)) {
+                        changeGridTerrain(LOSData.getTerrain("Orchard"), LOSData.getTerrain("Crags"), LOSData);
+                        changeGridTerrain(LOSData.getTerrain("Orchard, Out of Season"), LOSData.getTerrain("Crags"), LOSData);
+                        changed = true;
+                    }
+                    else if ("OrchardsToCactusPatches".equals(s)) {
+                        changeGridTerrain(LOSData.getTerrain("Orchard"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changeGridTerrain(LOSData.getTerrain("Orchard, Out of Season"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changed = true;
+                    }
+                    else if ("ShellholesToCactusPatches".equals(s)) {
+                        changeGridTerrain(LOSData.getTerrain("Shellholes"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changed = true;
+                    }
+                    else if ("CragsToCactusPatches".equals(s)) {
+                        changeGridTerrain(LOSData.getTerrain("Crags"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changed = true;
+                    }
+                    else if ("SKJungleLevel1Height".equals(s)) {
+                        SKJungle = true;
+                    }
+                    /*else if ("SwampToSwampPattern".equals(s)) {
 
                         // Each marsh hex adjacent to ≥ one Jungle hex is a Swamp hex;
                         LOSDataEditor losDataEditor = new LOSDataEditor(LOSData);
@@ -360,7 +382,7 @@ public class VASLBoard extends ASLBoard {
             }
 
             // transform woods to Light Jungle and buildings to huts if PTO changes
-            if (PTO) {
+            if (PTO && (!this.getBoardType().contains("Starter Kit") || !SKJungle)) {
                 changeGridTerrain(LOSData.getTerrain("Woods"), LOSData.getTerrain("Light Jungle"), LOSData);
                 //buildingsToHuts(LOSData);
                 changed = true;
@@ -469,13 +491,35 @@ public class VASLBoard extends ASLBoard {
                         }
                         changed = true;
                         PTO = true;
-                    } /*else if ("PalmTrees".equals(s)) {
-
+                    }
+                    else if ("PalmTrees".equals(s)) {
+                        //ToDo is this necessary? already done in Terrain version of method
                         changeGridTerrain(LOSData.getTerrain("Orchard"), LOSData.getTerrain("Palm Trees"), LOSData);
                         changeGridTerrain(LOSData.getTerrain("Orchard, Out of Season"), LOSData.getTerrain("Palm Trees"), LOSData);
                         changed = true;
                         PTO = true;
-                    }*/
+                    }
+                    else if ("OrchardsToCrags".equals(s)) {
+                        //ToDo is this necessary? already done in Terrain version of method
+                        changeGridTerrain(LOSData.getTerrain("Orchard"), LOSData.getTerrain("Crags"), LOSData);
+                        changeGridTerrain(LOSData.getTerrain("Orchard, Out of Season"), LOSData.getTerrain("Crags"), LOSData);
+                        changed = true;
+                    }
+                    else if ("OrchardsToCactusPatches".equals(s)) {
+                        //ToDo is this necessary? already done in Terrain version of method
+                        changeGridTerrain(LOSData.getTerrain("Orchard"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changeGridTerrain(LOSData.getTerrain("Orchard, Out of Season"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changed = true;
+                    }else if ("ShellholesToCactusPatches".equals(s)) {
+                        //ToDo is this necessary? already done in Terrain version of method
+                        changeGridTerrain(LOSData.getTerrain("Shellholes"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changed = true;
+                    }
+                    else if ("CragsToCactusPatches".equals(s)) {
+                        //ToDo is this necessary? already done in Terrain version of method
+                        changeGridTerrain(LOSData.getTerrain("Crags"), LOSData.getTerrain("Cactus Patch"), LOSData);
+                        changed = true;
+                    }
                     else if ("SwampToSwampPattern".equals(s)) {
 
                         // Each marsh hex adjacent to ≥ one Jungle hex is a Swamp hex;
@@ -528,9 +572,10 @@ public class VASLBoard extends ASLBoard {
                         changed = true;
                         PTO = true;
                     }
-                    // all these will have already been handled in applyColorSSRulestoTerrainElevationGrids(VASLMap, sharedBoardMetadata.getLOSSSRules());
+                    // all these will have already been handled in applyColorSSRulestoTerrainElevationGrids
+                    // need to list them here and do nothing or will trigger BoardException
                     else if ("RowhouseBarsToBuildings".equals(s) || "RowhouseBarsToOpenGround".equals(s) ||
-                            "PalmTrees".equals(s)){
+                            "PalmTrees".equals(s) || "SKJungleLevel1Height".equals(s)){
 
                     } else {
                         throw new BoardException("Unsupported custom code SSR: " + s);
@@ -576,7 +621,6 @@ public class VASLBoard extends ASLBoard {
             //}
         }
     }
-
 
     /**
      * Fills the center of woods-road hexes with woods
