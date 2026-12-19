@@ -39,15 +39,15 @@
 		<boarddata name="07" version="7.0" versionDate="2026/12/11" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="08" version="7.5" versionDate="2026/06/27" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="09" version="7.4" versionDate="2025/01/22" description="" boardType="Geoboard" publisher="MMP" issued="" />
-		<boarddata name="10" version="7.2" versionDate="2026/05/20" description="" boardType="Geoboard" publisher="MMP" issued="" />
-		<boarddata name="10z" version="7.2" versionDate="2026/04/11" description="" boardType="Geoboard" publisher="MMP" issued="" />
+		<boarddata name="10" version="7.3" versionDate="2026/12/19" description="" boardType="Geoboard" publisher="MMP" issued="" />
+		<boarddata name="10z" version="7.3" versionDate="2026/12/19" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="11" version="7.2" versionDate="2026/09/25" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="12" version="6.9" versionDate="2025/01/14" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="13" version="6.9" versionDate="2023/10/30" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="14" version="6.9" versionDate="2026/04/12" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="15" version="6.9" versionDate="2026/04/12" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="16" version="6.7" versionDate="2026/11/15" description="" boardType="Geoboard" publisher="MMP" issued="" />
-		<boarddata name="17" version="6.8" versionDate="2026/09/22" description="" boardType="Geoboard" publisher="MMP" issued="" />
+		<boarddata name="17" version="6.9" versionDate="2026/12/19" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="17z" version="6.6" versionDate="2023/10/30" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="18" version="6.8" versionDate="2024/12/23" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="19" version="6.6" versionDate="2023/10/30" description="" boardType="Geoboard" publisher="MMP" issued="" />
@@ -67,7 +67,7 @@
 		<boarddata name="32" version="7.3" versionDate="2025/10/27" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="33" version="7.0" versionDate="2026/09/22" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="34" version="7.0" versionDate="2025/06/02" description="" boardType="Geoboard" publisher="MMP" issued="" />
-		<boarddata name="35" version="6.6" versionDate="2025/12/15" description="" boardType="Geoboard" publisher="MMP" issued="" />
+		<boarddata name="35" version="6.7" versionDate="2026/12/19" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="36" version="7.0" versionDate="2024/12/13" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="37" version="6.6" versionDate="2026/09/22" description="" boardType="Geoboard" publisher="MMP" issued="" />
 		<boarddata name="38" version="6.7" versionDate="2026/09/23" description="" boardType="Geoboard" publisher="MMP" issued="" />
