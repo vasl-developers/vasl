@@ -402,12 +402,6 @@
 		<boarddata name="FF14" version="1.0" versionDate="2008/08/30" description="" boardType="HASL" publisher="HOB" issued="" />
 		<boarddata name="FF15" version="1.0" versionDate="2008/08/30" description="" boardType="HASL" publisher="HOB" issued="" />
 		<boarddata name="FWAO" version="6.0" versionDate="2021/06/30" description="First Wave at Omaha" boardType="HASL" publisher="CH!" issued="" />
-		<boarddata name="Filler1" version="1.0" versionDate="2008/08/30" description="Filler board for multi board positioning" boardType="Utility" publisher="VASL" issued="" />
-		<boarddata name="Filler2" version="1.0" versionDate="2008/08/30" description="Filler board for multi board positioning" boardType="Utility" publisher="VASL" issued="" />
-		<boarddata name="Filler3" version="1.0" versionDate="2008/08/30" description="Filler board for multi board positioning" boardType="Utility" publisher="VASL" issued="" />
-		<boarddata name="Filler4" version="1.0" versionDate="2008/08/30" description="Filler board for multi board positioning" boardType="Utility" publisher="VASL" issued="" />
-		<boarddata name="Filler5" version="1.0" versionDate="2008/08/30" description="Filler board for multi board positioning" boardType="Utility" publisher="VASL" issued="" />
-		<boarddata name="Filler6" version="1.0" versionDate="2008/08/30" description="Filler board for multi board positioning" boardType="Utility" publisher="VASL" issued="" />
 		<boarddata name="GB1" version="6.0" versionDate="2021/06/30" description="" boardType="Geoboard" publisher="GarryBoyce" issued="" />
 		<boarddata name="GB2" version="6.0" versionDate="2021/06/30" description="" boardType="Geoboard" publisher="GarryBoyce" issued="" />
 		<boarddata name="GB3" version="6.0" versionDate="2021/06/30" description="" boardType="Geoboard" publisher="GarryBoyce" issued="" />
@@ -513,8 +507,6 @@
 		<boarddata name="Eagles" version="1.0" versionDate="2020/09/30" description="Where the Half-Squads Dare" boardType="HASL" publisher="Grumble Jones" issued="" />
 		<boarddata name="Sch" version="1.0" versionDate="2021/02/28" description="Objective: Schmidt" boardType="HASL" publisher="BFP" issued="" />
 		<boarddata name="Voss" version="1.0" versionDate="2021/02/28" description="Objective: Schmidt" boardType="HASL" publisher="BFP" issued="" />
-		<!--<boarddata name="RBv651" version="0.05" versionDate="2021/02/28" description="Red Barricades" boardType="HASL" publisher="MMP" issued="" /> -->
-		<!--<boarddata name="ROv651" version="0.09" versionDate="2021/02/28" description="Red October" boardType="HASL" publisher="MMP" issued="" /> -->
 		<boarddata name="StW" version="1.0" versionDate="2021/03/30" description="" boardType="XXX" publisher="YYY" issued="" />
 		<boarddata name="NP1" version="1.1" versionDate="2025/01/15" description="" boardType="Geoboard" publisher="Unknown" issued="" />
 		<boarddata name="NP2" version="1.1" versionDate="2025/01/15" description="" boardType="Geoboard" publisher="Unknown" issued="" />
