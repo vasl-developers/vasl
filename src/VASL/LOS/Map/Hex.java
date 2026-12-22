@@ -808,7 +808,7 @@ public class Hex {
             return map.getGridElevation((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()+1 );
         }
         else if (map.onMap((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()- 1 )){
-            return map.getGridElevation((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()+1 );
+            return map.getGridElevation((int)centerLocation.getLOSPoint().getX()-1, (int)centerLocation.getLOSPoint().getY()-1 );
         }
         return map.getGridElevation((int)centerLocation.getLOSPoint().getX(), (int)centerLocation.getLOSPoint().getY() );
 
@@ -999,6 +999,7 @@ public class Hex {
                 if (!"Wooden Building".equals(centerLocationTerrain.getName()) &&
                         !"Stone Building".equals(centerLocationTerrain.getName()) &&
                         !"Huts".equals(centerLocationTerrain.getName()) &&
+                        !"MultipleStone".equals(centerLocationTerrain.getName()) &&
                         !"MultipleWooden".equals(centerLocationTerrain.getName())) {
 
                     // prevent quasi-levels in Factory hexes without stairways
@@ -1006,8 +1007,16 @@ public class Hex {
 
                     }
                     else {
+                        //ToDo need to add other similar terrain
+                        //add Steeple to name
+                        String newlocname = "";
+                        if (centerLocationTerrain.getName().contains("Steeple")){
+                            newlocname =  " Steeple";
+                        } else {
+                            newlocname = centerLocation.getName();
+                        }
                         final Location l = new Location(
-                                centerLocation.getName() + " Level " + level,
+                                newlocname + " Level " + level,
                                 level,
                                 centerLocation.getLOSPoint(),
                                 centerLocation.getLOSPoint(),
@@ -1037,6 +1046,7 @@ public class Hex {
             if (!"Wooden Building".equals(centerLocationTerrain.getName()) &&
                     !"Stone Building".equals(centerLocationTerrain.getName()) &&
                     !"Huts".equals(centerLocationTerrain.getName()) &&
+                    !"MultipleStone".equals(centerLocationTerrain.getName()) &&
                     !"MultipleWooden".equals(centerLocationTerrain.getName()) &&
                     !(centerLocationTerrain.getLOSCategory() == Terrain.LOSCategories.FACTORY)) {
                 //if (multihex || isMultihexBuilding()) {
@@ -1063,22 +1073,27 @@ public class Hex {
             if (!"Wooden Building".equals(centerLocationTerrain.getName()) &&
                     !"Stone Building".equals(centerLocationTerrain.getName()) &&
                     !"Huts".equals(centerLocationTerrain.getName()) &&
+                    !"MultipleStone".equals(centerLocationTerrain.getName()) &&
                     !"MultipleWooden".equals(centerLocationTerrain.getName()) &&
                     !centerLocationTerrain.isRoofless()) {
 
                 //if (multihex || isMultihexBuilding()) {
 
-                    Terrain roofterrain;
-                    roofterrain = map.getTerrain("Rooftop");
-                    // move to top level
-                    int level = 0;
-                    while (previousLocation.getUpLocation() != null) {
-                        previousLocation = previousLocation.getUpLocation();
-                        level = level + 1;
-                    }
+                Terrain roofterrain;
+                roofterrain = map.getTerrain("Rooftop");
+                // move to top level
+                int level = 0;
+                while (previousLocation.getUpLocation() != null) {
+                    previousLocation = previousLocation.getUpLocation();
+                    level = level + 1;
+                }
+                // steeple test - don't add rooftop
+                if (!("Steeple, 1 level".equals(centerLocationTerrain.getName()) && level == 1) &&
+                        !("Steeple, 2 level".equals(centerLocationTerrain.getName()) && level == 2)) {
                     if (centerLocationTerrain.getLOSCategory() == Terrain.LOSCategories.FACTORY) {
                         level = centerLocationTerrain.getHeight();
                     }
+
                     final Location l = new Location(
                             centerLocation.getName() + " Rooftop ",
                             level + 1,
@@ -1091,9 +1106,9 @@ public class Hex {
 
                     previousLocation.setUpLocation(l);
                     l.setDownLocation(previousLocation);
-                //}
+                }
+                fixspecialcasesAddRooftops(); // handles RO wooden warehouses and SK transform (all buildings are single story)
             }
-            fixspecialcasesAddRooftops(); // handles RO wooden warehouses and SK transform (all buildings are single story)
         }
     }
     private Terrain getDepressionTerrain(){

@@ -51,12 +51,14 @@ import VASSAL.build.widget.PieceSlot;
 import VASSAL.configure.*;
 import VASSAL.counters.BasicPiece;
 import VASSAL.counters.Decorator;
+import VASSAL.counters.Embellishment;
 import VASSAL.counters.FreeRotator;
 import VASSAL.counters.GamePiece;
 import VASSAL.counters.Properties;
 import VASSAL.counters.Stack;
 import VASSAL.tools.DataArchive;
 import VASSAL.tools.ErrorDialog;
+import VASSAL.tools.SequenceEncoder;
 import VASSAL.tools.image.ImageUtils;
 import VASSAL.tools.imageop.Op;
 import VASSAL.tools.swing.SwingUtils;
@@ -118,6 +120,8 @@ public class ASLMap extends Map {
     private boolean keepCountersUpright = true;
     // basic names of the artillery request counters of the Korean War, the only ones without "OBA" in their name
     private static final Set<String> KOREAN_WAR_OBA_COUNTERS = Set.of("AR", "SR", "FFE", "VTE");
+    // for the pieces already checked, whether they show a direction through a layer turned with "cw" and "ccw"
+    private final java.util.Map<GamePiece, Boolean> directionLayerPieces = Collections.synchronizedMap(new WeakHashMap<>());
 
     public ASLMap() {
         super();
@@ -290,7 +294,6 @@ public class ASLMap extends Map {
         // Add OBObserver location
         if (VASLMap != null) {
             for (GameComponent gc : mod.getGameState().getGameComponents()) {
-                //String classname = gc.getClass().getName();
                 if (gc.getClass().getName() == "VASL.build.module.OBA") {
                     OBA oba = (OBA) gc;
                     oba.checkforOBO();
@@ -533,6 +536,10 @@ public class ASLMap extends Map {
      * - the Terrain Grid is updated to apply these types to building pixels
      * - Hex data is updated to include terrain type and create level locations as required
      */
+    //ToDo replace user input with method:
+    //1. test hex for building type wood or stone
+    //2. test if multi-level - either look for cellar or look for hexside
+    //3. user upLocation test to determine 1 Level or 2 Level
     private void doBuildingfix() {
         JFrame frame = new JFrame("Adding Overlays To LOS");
         frame.getContentPane().setLayout(new BoxLayout(frame.getContentPane(), BoxLayout.Y_AXIS));
@@ -962,7 +969,8 @@ public class ASLMap extends Map {
         public int overYfinish;  // botton side of overlay
         public LinkedList<VASL.LOS.Map.Hex> inherentTerrainHexesToCheckList = new LinkedList<>();
         public boolean preserveelevation;
-        HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain> inhhexes = new HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain>();
+        public String specialterrainchange = "";
+        //HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain> inhhexes = new HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain>();
 
 
         protected boolean checkIfMapImageTerrainIsInherent(){
@@ -977,9 +985,10 @@ public class ASLMap extends Map {
         }
     }
 
-    public VASL.LOS.Map.Map adjustLOSForOverlays(VASLBoard board, VASL.LOS.Map.Map losdata, boolean hexGridtest, boolean persistevelation) {
+    public VASL.LOS.Map.Map adjustLOSForOverlays(VASLBoard board, VASL.LOS.Map.Map losdata, boolean hexGridtest, boolean persistevelation, String specialterrainchange) {
         //ToDo check this still works with revised cropping and flipping
-        final LOSonOverlays losonoverlays = new LOSonOverlays();
+        LOSonOverlays losonoverlays = new LOSonOverlays();
+        losonoverlays.specialterrainchange = specialterrainchange;
         losonoverlays.newlosdata = losdata;
         losonoverlays.board = board;
         final Enumeration overlays = board.getOverlays();
@@ -1117,7 +1126,12 @@ public class ASLMap extends Map {
                             }
                         }
                     }
-
+                    //special case for OrchardOutOfSeason when terrain has been changed to Orchard
+                    if (losonoverlays.specialterrainchange.equals("OrchardOoS")) {
+                        if (terr.getName().equals("Orchard")) {
+                            terr = losonoverlays.newlosdata.getTerrain("Orchard, Out of Season");
+                        }
+                    }
                     // special case for transform where image does not change
                     terr = resetterraintypefortransform(losonoverlays.board.getTerrainChanges(), terr);
                     // special case for building overlays
@@ -1329,8 +1343,8 @@ public class ASLMap extends Map {
     }
 
     private void addOverlayInhTerrainToLOS(LOSonOverlays losonoverlays, ASLBoard board) {
-        for (Hex inhterrhex : losonoverlays.inhhexes.keySet()) {
-            final Integer terrtype = losonoverlays.inhhexes.get(inhterrhex).getType();
+        for (Hex inhterrhex : losonoverlays.newlosdata.inhhexes.keySet()) {
+            final Integer terrtype = losonoverlays.newlosdata.inhhexes.get(inhterrhex).getType();
             Rectangle s = inhterrhex.getHexBorder().getBounds();
             for (int i = (int) s.getX(); i < s.getX() + s.getWidth(); i++) {
                 for (int j = (int) s.getY(); j < s.getY() + s.getHeight(); j++) {
@@ -1822,19 +1836,19 @@ public class ASLMap extends Map {
                 // this is a fix to deal with hexside and hex center pixels which are transparent on overlay but contain terrain on map image
                 // that must be removed
                 if (!losonoverlays.inherentTerrainHexesToCheckList.contains(testhex)) {
-                    if (!losonoverlays.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
+                    if (!losonoverlays.newlosdata.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
                         //hack - ensure that the pixel is not close to a hexside as VASL geometry can put it in an adjacent hex
                         final Point hexcenter = losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony).getHexCenter();
                         final Double d = Math.sqrt(((Math.pow(hexcenter.x - losonoverlays.overpositionx, 2) + (Math.pow(hexcenter.y - losonoverlays.overpositiony, 2)))));
                         if (d < 15) {
-                            losonoverlays.inhhexes.put(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony), terr);
+                            losonoverlays.newlosdata.inhhexes.put(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony), terr);
                             doNonInherentToInherentFix(testhex, terraintype, terr, losonoverlays);
                         }
                     }
                 }
                 else {
-                    if (losonoverlays.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
-                        losonoverlays.inhhexes.remove(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony));
+                    if (losonoverlays.newlosdata.inhhexes.containsKey(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony))) {
+                        losonoverlays.newlosdata.inhhexes.remove(losonoverlays.newlosdata.gridToHex((int) losonoverlays.overpositionx, (int) losonoverlays.overpositiony));
                     }
                 }
 
@@ -2410,14 +2424,16 @@ public class ASLMap extends Map {
 
     /**
      * @return true if with the view rotated the piece is shown upright instead of turning with the map (when the
-     * preference is on): the pieces without a covered arc, except the overlays and the counters with numbered sides,
-     * and only if square and centred on their position, so that the area where they can be clicked does not change
+     * preference is on): the pieces without a covered arc, except the overlays, the counters with numbered sides and
+     * those showing a direction through a layer, and only if square and centred on their position, so that the area
+     * where they can be clicked does not change
      */
     public boolean keepsUpright(GamePiece piece) {
         if (!isViewRotated() || !keepCountersUpright || piece instanceof Stack) {
             return false;
         }
-        if (Decorator.getDecorator(piece, FreeRotator.class) != null || isOverlay(piece) || hasNumberedSides(piece)) {
+        if (Decorator.getDecorator(piece, FreeRotator.class) != null || isOverlay(piece) || hasNumberedSides(piece) ||
+                hasDirectionLayer(piece)) {
             return false;
         }
         final Rectangle r = piece.getShape().getBounds();
@@ -2434,6 +2450,39 @@ public class ASLMap extends Map {
         final Object basicName = piece.getProperty(BasicPiece.BASIC_NAME);
         return name.contains("Sniper") || name.contains("OBA") ||
             (basicName != null && KOREAN_WAR_OBA_COUNTERS.contains(basicName.toString()));
+    }
+
+    /**
+     * @return true for the counters that show a direction on the map through a layer turned with "cw" and "ccw"
+     * commands instead of a covered arc, e.g. the wind direction, the bridges and the VBM hexside markers: they have
+     * to turn with the map as the counters with a covered arc do. The result is kept for each piece, as it does not
+     * change while the piece exists.
+     */
+    private boolean hasDirectionLayer(GamePiece piece) {
+        return directionLayerPieces.computeIfAbsent(piece, p -> {
+            for (GamePiece trait = p; trait instanceof Decorator; trait = ((Decorator) trait).getInner()) {
+                if (trait instanceof Embellishment && isDirectionLayer(((Embellishment) trait).myGetType())) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    /** @return true if the type of a layer has "cw" and "ccw" as its increase and decrease commands */
+    private static boolean isDirectionLayer(String layerType) {
+        if (!layerType.startsWith(Embellishment.ID)) {
+            return false;
+        }
+        final SequenceEncoder.Decoder st = new SequenceEncoder.Decoder(layerType.substring(Embellishment.ID.length()), ';');
+        st.nextToken("");  // activate command
+        st.nextToken("");  // activate modifiers
+        st.nextToken("");  // activate key
+        final String increaseCommand = st.nextToken("");
+        st.nextToken("");  // increase modifiers
+        st.nextToken("");  // increase key
+        final String decreaseCommand = st.nextToken("");
+        return "cw".equals(increaseCommand) && "ccw".equals(decreaseCommand);
     }
 
     /**

@@ -1933,6 +1933,8 @@
 		<terrainType name="Gutted Building Wall, 2 Level" typeCode="211" isLOSObstacle="TRUE" isLOSHindrance="FALSE" isHalfLevelHeight="TRUE" isInherentTerrain="FALSE" split="0.0" isLowerLOSObstacle="TRUE" isLowerLOSHindrance="FALSE" height="2" mapColorRed="1" mapColorGreen="1" mapColorBlue="0" LOSCategory="BUILDING"  />
 		<terrainType name="Dense Orchard" typeCode="212" isLOSObstacle="FALSE" isLOSHindrance="TRUE" isHalfLevelHeight="FALSE" isInherentTerrain="TRUE" split="0.5" isLowerLOSObstacle="FALSE" isLowerLOSHindrance="TRUE" height="1" mapColorRed="52" mapColorGreen="164" mapColorBlue="52" LOSCategory="OTHER"  />
 		<terrainType name="OutOfBounds" typeCode="213" isLOSObstacle="FALSE" isLOSHindrance="FALSE" isHalfLevelHeight="FALSE" isInherentTerrain="FALSE" split="0.0" isLowerLOSObstacle="FALSE" isLowerLOSHindrance="FALSE" height="0" mapColorRed="10" mapColorGreen="10" mapColorBlue="10" LOSCategory="OTHER"  />
+		<terrainType name="Steeple, 1 level" typeCode="214" isLOSObstacle="TRUE" isLOSHindrance="FALSE" isHalfLevelHeight="TRUE" isInherentTerrain="FALSE" split="0.0" isLowerLOSObstacle="TRUE" isLowerLOSHindrance="FALSE" height="1" mapColorRed="137" mapColorGreen="137" mapColorBlue="137" LOSCategory="BUILDING"  />
+		<terrainType name="Steeple, 2 level" typeCode="215" isLOSObstacle="TRUE" isLOSHindrance="FALSE" isHalfLevelHeight="TRUE" isInherentTerrain="FALSE" split="0.0" isLowerLOSObstacle="TRUE" isLowerLOSHindrance="FALSE" height="2" mapColorRed="117" mapColorGreen="117" mapColorBlue="117" LOSCategory="BUILDING"  />
 
 		<!--ToDo VASL code may hit a bug if typeCode > 255 OR if there are more than 255 terrainTypes - need to test and change code -->
 	</terrainTypes>
@@ -2840,6 +2842,10 @@
 			<colorMap fromColor="PondWater" toColor="Level_1"/>
 			<colorMap fromColor="PondWhite" toColor="Level_1"/>
 		</colorSSR>
+		<colorSSR name="PondToOpenGround">
+			<colorMap fromColor="PondWater" toColor="Level0"/>
+			<colorMap fromColor="PondWhite" toColor="Level0"/>
+		</colorSSR>
 		<colorSSR name="IrrigatedPaddies">
 			<colorMap fromColor="PaddyInterior" toColor="Water"/>
 		</colorSSR>
@@ -3310,12 +3316,17 @@
         <LOSSSRule name="BridgeToFord" type="customCode" fromValue="" toValue="" />
         <LOSSSRule name="SwampToSwampPattern" type="customCode" fromValue="" toValue="" />
         <LOSSSRule name="PalmTrees" type="customCode" fromValue="" toValue="" />
+		<LOSSSRule name="OrchardsToCrags" type="customCode" fromValue="" toValue="" />
+		<LOSSSRule name="OrchardsToCactusPatches" type="customCode" fromValue="" toValue="" />
+		<LOSSSRule name="ShellholesToCactusPatches" type="customCode" fromValue="" toValue="" />
+		<LOSSSRule name="CragsToCactusPatches" type="customCode" fromValue="" toValue="" />
         <LOSSSRule name="DenseJungle" type="customCode" fromValue="" toValue="" />
         <LOSSSRule name="Bamboo" type="customCode" fromValue="" toValue="" />
         <LOSSSRule name="RoadsToPaths" type="customCode" fromValue="" toValue="" />
         <LOSSSRule name="NoWoodsRoads" type="customCode" fromValue="" toValue="" />
 		<LOSSSRule name="AllBuildingsLevel1" type="customCode" fromValue="" toValue="" />
 		<LOSSSRule name="NoCliffs" type="customCode" fromValue="" toValue="" />
+		<LOSSSRule name="SKJungleLevel1Height" type="customCode" fromValue="" toValue="" />
         <!-- simple terrain mappings -->
         <LOSSSRule name="BrushToOpenGround" type="terrainMap" fromValue="Brush" toValue="Open Ground" />
         <LOSSSRule name="SwampToMarsh" type="terrainMap" fromValue="Swamp" toValue="Marsh" />
@@ -3338,15 +3349,15 @@
 		<LOSSSRule name="LightWoods" type="terrainMap" fromValue="Woods" toValue="Light Woods" />
 		<LOSSSRule name="PineWoods" type="terrainMap" fromValue="Woods" toValue="Pine Woods" />
         <!-- too many problems around roads to reliably change terrain
-        <LOSSSRule name="OrchardsToCrags" type="terrainMap" fromValue="Orchard" toValue="Crags" />
         <LOSSSRule name="ShellholesToCrags" type="terrainMap" fromValue="Shellholes" toValue="Crags" />
-        <LOSSSRule name="ShellholesToOrchards" type="terrainMap" fromValue="Shellholes" toValue="Orchard" />
+         <LOSSSRule name="ShellholesToOrchards" type="terrainMap" fromValue="Shellholes" toValue="Orchard" />
         -->
         <LOSSSRule name="CragsToOrchard" type="terrainMap" fromValue="Crags" toValue="Orchard" />
         <LOSSSRule name="CragsToShellholes" type="terrainMap" fromValue="Crags" toValue="Shellholes" />
 		<LOSSSRule name="OrchardsToShellholes" type="terrainMap" fromValue="Orchard" toValue="Shellholes" />
 		<LOSSSRule name="OrchardsToOliveGroves" type="terrainMap" fromValue="Orchard" toValue="Olive Grove" />
 		<LOSSSRule name="OutOfSeasonOrchardsToOliveGroves" type="terrainMap" fromValue="Orchard, Out of Season" toValue="Olive Grove" />
+		<LOSSSRule name="OutOfSeasonOrchardsToShellholes" type="terrainMap" fromValue="Orchard, Out of Season" toValue="Shellholes" />
         <!-- simple elevation maps. Note that elevations can only be decreased -->
         <LOSSSRule name="Level6ToLevel5" type="elevationMap" fromValue="6" toValue="5" />
         <LOSSSRule name="Level5ToLevel4" type="elevationMap" fromValue="5" toValue="4" />
@@ -3369,13 +3380,15 @@
         <LOSSSRule name="Level_2ToLevel_1" type="elevationMap" fromValue="-2" toValue="-1" />
         <LOSSSRule name="Level_2ToLevel0" type="elevationMap" fromValue="-2" toValue="0" />
 
-        <!-- custom mapping to include any combination of marsh, grain, brush, woods and levels -1 through 4 -->
+        <!-- custom mapping to include terrain to levels -1 through 4 and reverse -->
         <LOSSSRule name="WoodsToLevel_1" type="terrainToElevationMap" fromValue="Woods" toValue="-1" />
         <LOSSSRule name="WoodsToLevel0" type="terrainToElevationMap" fromValue="Woods" toValue="0" />
         <LOSSSRule name="WoodsToLevel1" type="terrainToElevationMap" fromValue="Woods" toValue="1" />
         <LOSSSRule name="WoodsToLevel2" type="terrainToElevationMap" fromValue="Woods" toValue="2" />
         <LOSSSRule name="WoodsToLevel3" type="terrainToElevationMap" fromValue="Woods" toValue="3" />
         <LOSSSRule name="WoodsToLevel4" type="terrainToElevationMap" fromValue="Woods" toValue="4" />
+		<LOSSSRule name="WaterToLevel_1" type="terrainToElevationMap" fromValue="Water" toValue="-1" />
+		<LOSSSRule name="WaterToLevel0" type="terrainToElevationMap" fromValue="Water" toValue="0" />
         <LOSSSRule name="WoodsToGrain" type="terrainMap" fromValue="Woods" toValue="Grain" />
         <LOSSSRule name="WoodsToBrush" type="terrainMap" fromValue="Woods" toValue="Brush" />
         <LOSSSRule name="WoodsToMarsh" type="terrainMap" fromValue="Woods" toValue="Marsh" />

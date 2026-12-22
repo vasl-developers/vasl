@@ -105,7 +105,8 @@ public class Map  {
 
     // the hillocks
     private HashSet<Hillock> hillocks = new HashSet<Hillock>();
-
+    // used in losonoverlays
+    public HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain> inhhexes = new HashMap<VASL.LOS.Map.Hex, VASL.LOS.Map.Terrain>();
 
     /**
      * THIS CONSTRUCTOR IS USED BY LOSGUI ONLY; there is a separate constructor for use by VASL
@@ -2773,8 +2774,9 @@ public class Map  {
            }
            else if (status.vaslGameInterface.getTerrain(status.tempHex)!= null) {
              // check for Rowhouse/Factory bar/breach counters
-             if (!getTerrain(status.vaslGameInterface.getTerrain(status.tempHex)).isRowhouseFactoryWallOrBreach()) {
-                   applyInterveningCounterValues(status);
+             if (!getTerrain(status.vaslGameInterface.getTerrain(status.tempHex)).isRowhouseFactoryWallOrBreach() &&
+                     !getTerrain(status.vaslGameInterface.getTerrain(status.tempHex)).isSteeple()) {
+                   applySourceTargetCounterValues(status);
              }
            }
         }
@@ -3149,7 +3151,6 @@ public class Map  {
         }
         if (status.vaslGameInterface.getLevel(status.targetHex) != -99 ) {
             status.targetElevation = status.vaslGameInterface.getLevel(status.targetHex);
-
         }
     }
 

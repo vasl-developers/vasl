@@ -21,7 +21,7 @@
 	v6.0 Jan 2009 (TR)
 	v6.1 Mar 2018 update version for lightwoods transform (ATC)
 -->
-<boardMetadata name="58" version="6.5" versionDate="Jan 2023" author="TR" boardImageFileName="bd58.gif" hasHills="TRUE" width="33" height="10">
+<boardMetadata name="58" version="6.6" versionDate="2026/11/25" author="WJS" boardImageFileName="bd58.gif" hasHills="TRUE" width="33" height="10">
 
     <!--
         The type of buildings on the map. Because the building colors are shared by all building types, VASL can't easily
@@ -76,6 +76,7 @@
 		<overlaySSRule name="NoCliffs" image="58_NoCliffs.gif" x="704" y="256" />
 		<overlaySSRule name="NoRoads" image="58_NoRoads.gif" x="1" y="1" />
 		<overlaySSRule name="LightWoods" image="58_LightWoods.gif" x="0" y="0" />
+		<overlaySSRule name="SSO_58_AP111" image="SSO_58_AP111.gif" x="0" y="0" />
 	</overlaySSRules>
 	
 	<colors>

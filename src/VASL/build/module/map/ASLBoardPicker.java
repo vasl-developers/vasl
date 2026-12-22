@@ -754,12 +754,16 @@ public class ASLBoardPicker extends BoardPicker implements ActionListener  {
     }
 
     public Board getBoard(String name, boolean localized) {
+        // extract board type from List string
+        String bdtype = setBoardType(name);
         // extract board name from List string
         final String[] split = name.split(" ");
         name = split[0];
         updateBoard(name);
         tileBoard(name);
         ASLBoard b = new VASLBoard();
+        // set type
+        b.setBoardType(bdtype);
         if (name != null) {
             if (name.length() == 1 && name.charAt(0) <= '9' && name.charAt(0) >= '0') {
                 name = '0' + name;
@@ -875,6 +879,16 @@ public class ASLBoardPicker extends BoardPicker implements ActionListener  {
                 // bury
             }
         }
+    }
+    /*
+    * returns board type from v5boardVersions.xml
+    * used for Jungle transform for Starter Kit boards which stay 1 level height
+    */
+    protected String setBoardType(String name){
+      if (name.contains("Starter Kit")){
+         return "Starter Kit";
+      }
+      return "";
     }
 
     protected void addColumn() {
