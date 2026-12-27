@@ -19,6 +19,8 @@
 
 package VASL.build.module;
 
+import VASL.LOS.LOSMapBuild;
+import VASL.LOS.LOSMapFactory;
 import VASL.LOS.Map.ASLPersistElevation;
 import VASL.LOS.Map.Hex;
 import VASL.LOS.Map.Location;
@@ -356,42 +358,39 @@ public class ASLMap extends Map {
         int valueOfRow2 = 0;
         int mapwidthinhexes =0;
         int mapheightinhexes =0;
-        // populate board list
+
         try {
-            // see if there are any legacy boards in the board set
-            // and determine the size of the map in pixels
+            // populate board list (vaslboards)
+            // test for exceptions that won't work with LOS
             final Rectangle mapBoundary = new Rectangle(0, 0);
             for (Board b : boards) {
                 final VASLBoard board = (VASLBoard) b;
-                // if legacy, abort
+                // Test 1: legacy boards
                 if ((!"NUL".equals(b.getName())) && (!"NULV".equals(b.getName())) && board.isLegacyBoard()) {
-                    //if (board.isLegacyBoard()) {
                     throw new Exception("VASL LOS disabled - Board " + board.getName() + " does not support LOS checking. VASSAL los active - safe to continue play");
                 }
                 mapBoundary.add(b.bounds());
-
-                //mapBoundary.add(b.bounds());
                 vaslboards.add(board);
-                // make sure the hex geometry of all boards is the same
+                // Test 2: make sure the hex geometry of all boards is the same
                 if (hexheight != 0.0 && Math.round(board.getHexHeight()) != Math.round(hexheight) || hexwidth != 0.0 && Math.round(board.getHexWidth()) != Math.round(hexwidth)) {
                     throw new Exception("VASL LOS disabled: Map configuration contains multiple hex sizes. VASSAL los active - safe to continue play");
+                }
+                // Test 3: no flipping for HASL maps
+                if (board.getTypeName().equals("HASL") && board.isReversed()) {
+                    throw new Exception("VASL LOS disabled: Will not work with flipped HASL maps. VASSAL los active - safe to continue play");
                 }
                 hexheight = board.getHexHeight();
                 hexwidth = board.getHexWidth();
             }
-            /* handle non-standard boards separately.
-            * there are only 4 but they complexify the crop/flip options enormously so pull out
-            * Dinant follows standard board layout and so can be treated as geo
-            */
+
+            // handle non-standard boards and HASL separately.
+            //Trigger LOSMapFactory
             for (VASLBoard board : vaslboards) {
-                if (board.getName().equals("RBv3") || board.getName().equals("RO") || board.getName().equals("DaE") ||
-                         board.getName().equals("SG") || board.getName().equals("HT") || board.getName().equals("VotG") ||
-                         board.getName().equals("SaPF") || board.getName().equals("FB")) {
-                    if (board.isReversed()){
-                        return;
-                    }
-                    buildVASLMapforNonStandardBoards(vaslboards, mapBoundary, mod);
-                    return;
+                if (board.getBoardType().equals("HASL") ||  board.getTypeName().equals("")) {
+
+                    LOSMapBuild losmapbuild = LOSMapFactory.createLOSMapBuild(vaslboards, mapBoundary, mod, sharedBoardMetadata);
+                    losmapbuild.buildLOSMap();
+                    VASLMap = losmapbuild.getVASLMap();                    return;
                 }
             }
             /* all boards past this point have either standard geo 33 x 10 or a/b 17 x 20 configurations
@@ -699,7 +698,7 @@ public class ASLMap extends Map {
                 // Add the LOS data to the map - cropped if necessary
                 ASLPersistElevation aslpe = new ASLPersistElevation();
                 boolean persistelevation = aslpe.setpersistelevprop(true);
-                VASL.LOS.Map.Map newvaslmap = board.getVASLBoardArchive().addHASLLOSDatatoVASLMap(sharedBoardMetadata.getTerrainTypes(), board, VASLMap, fliphexconfig, this, persistelevation);
+                VASL.LOS.Map.Map newvaslmap = board.getVASLBoardArchive().addHASLLOSDatatoVASLMap(sharedBoardMetadata.getTerrainTypes(), board, VASLMap, fliphexconfig, persistelevation);
                 VASLMap = newvaslmap;
             }
         } catch (BoardException e) {
@@ -728,210 +727,7 @@ public class ASLMap extends Map {
      * Use this method to initiate LOS for non-standard boards that support los checking (currently only RBv3, RO, Singling and DaE)
      */
     private void buildVASLMapforNonStandardBoards(LinkedList<VASLBoard> vaslboards, Rectangle mapBoundary, GameModule mod) {
-        String passcropgridconfig = "Normal"; //default value before cropping/flipping adjustment
-        String passboardgridconfig = "Normal"; // default value of grid configuration of geo and a/b boards
-        boolean iscropping = false;
-        double hexheight = 0.0; //hex height in pixels
-        double hexwidth = 0.0;  //hex width in pixels
-        String gridconfigWidth = "";
-        String fliphexconfig = "";
-        int indexOfCol1 = 0;  //numerical index of map columns (A, B, C, . . .) zero-based
-        int indexOfCol2 = 0;
-        int valueOfRow1 = 0;  //numerical index of map Rows - zero-based
-        int valueOfRow2 = 0;
-        int mapwidthinhexes =0;
-        int mapheightinhexes =0;
 
-        // remove the edge buffer from the map boundary size
-        mapBoundary.width -= edgeBuffer.width;
-        mapBoundary.height -= edgeBuffer.height;
-
-        // create the VASL map object with the correct size and underlying hex grid configuration
-        // variables to pass cropping values
-        gridconfigWidth = "HalfHexWidth"; //A1 default value before cropping/flipping adjustment
-        String toplefthexheight = "LeftHexFullHeight"; // holds height of top left hex after crop; start with default value
-        String toprighthexheight = "RightHexFullHeight"; // holds height of top right hex after crop; start with default value
-        String toplefthexwidth = "HalfHexWidth"; // holds with width of the top left hex after crop; start with default value
-        String toprighthexwidth = "HalfHexWidth";
-        int previousx = 0; int previousy = 0; double passA1centerx = 0; double passA1centery = 0;
-        // given the small number of HASL/non-standard maps that are los enabled, each is handled individually from now on
-        // if number grows may need to change code to reflect map configurations/layouts shared across multiple maps
-        try {
-            for (VASLBoard b : vaslboards) {
-                indexOfCol1 = 0;
-                indexOfCol2 = b.getWidth() - 1;
-                valueOfRow1 = 0;
-                valueOfRow2 = b.getHeight(); //default value
-                if (b.getName().contains("RBv3") || b.getName().contains("SaPF") || b.getName().contains("FB")) {
-                    gridconfigWidth = "HalfHexWidthOffset";
-                    toplefthexheight = "LeftHexFullHeight";
-                    toplefthexwidth = "HalfHexWidthOffset";
-                } else if (b.getName().contains("RO")) {
-                    gridconfigWidth = "HalfHexWidthOffset";
-                    toplefthexheight = "LeftHexHalfHeight";
-                    toplefthexwidth = "HalfHexWidthOffset";
-                } else if (b.getName().contains("DaE")) {
-                    gridconfigWidth = "FullHexWidthOffset";
-                    toplefthexwidth = "FullHexWidthOffset";
-                } else if (b.getName().contains("SG")) {
-                    gridconfigWidth = "HalfHexWidthOffset";
-                    toplefthexheight = "LeftHexFullHeightOffset";
-                    toplefthexwidth = "HalfHexWidthOffset";
-                } else if (b.getName().contains("HT")) {
-                    gridconfigWidth = "HalfHexWidthOffset";
-                    toplefthexheight = "LeftHexFullHeight";
-                    toplefthexwidth = "HalfHexWidthOffset";
-                } else if (b.getName().contains("VotG")) {
-                    gridconfigWidth = "FullHexWidthOffset";
-                    toplefthexwidth = "FullHexWidthOffset";
-                }
-                if (b.isCropped()) {
-                    //set Width value
-                    if (b.nearestFullRow) {  //value set in ASLBoard.getState() or ASLBoard.crop()
-                        // if both left and right edges of this board are cropped, cropgridconfig will equal "FullHexWidth"
-                        // left edge is cropped to full hex; otherwise default value by bd
-                        if (b.getCropBounds().getX() != 0) {
-                            gridconfigWidth = "FullHexWidth";
-                            toplefthexwidth = "FullHexWidth";
-                        }
-                        // right edge is cropped to full hex; if not cropped then default value
-                        if (b.getCropBounds().getMaxX() != b.getUncroppedSize().getWidth()) {
-                            //gridconfigWidth = "FullHexWidth";
-                            toprighthexwidth = "FullHexWidth";
-                        } else {
-                            if (b.getName().contains("RBv3") || b.getName().contains("SaPF")) {
-                                //gridconfigWidth = "HalfHexWidthOffset";
-                                toprighthexwidth = "HalfHexWidthOffset";
-                            } else if (b.getName().contains("RO")) {
-                                //gridconfigWidth = "HalfHexWidthOffset";
-                                toplefthexheight = "LeftHexHalfHeight";
-                                toprighthexwidth = "HalfHexWidthOffset";
-                            } else if (b.getName().contains("DaE")) {
-                                //gridconfigWidth = "FullHexWidth";
-                                toprighthexwidth = "FullHexWidthOffset";
-                            } else if (b.getName().contains("SG")) {
-                                //gridconfigWidth = "HalfHexWidthOffset";
-                                toplefthexheight = "LeftHexFullHeightOffset";
-                                toprighthexwidth = "HalfHexWidthOffset";
-                            }else if (b.getName().contains("VotG")) {
-                                //gridconfigWidth = "FullHexWidth";
-                                toprighthexwidth = "FullHexWidthOffset";
-                            }
-                        }
-                    }
-                    else if (b.getCropBounds().getX() != 0){  // board is cropped to half hex on left side
-                         toplefthexwidth = "HalfHexWidth";
-
-                    } // if not cropped on left side use default value
-
-                    //retrieve crop values
-                    CropValues cropvalues = new CropValues(b, gridconfigWidth, toplefthexwidth);
-                    b.nearestFullRow = cropvalues.nearestFullRow;
-                    gridconfigWidth = cropvalues.getgridconfigWidth();
-                    toplefthexwidth = cropvalues.gettoplefthexwidth();
-                    indexOfCol1 = cropvalues.getindexOfCol1();
-                    indexOfCol2 = cropvalues.getindexOfCol2();
-                    valueOfRow1 = cropvalues.getvalueOfRow1();
-                    valueOfRow2 = cropvalues.getvalueOfRow2();
-
-                    // use crop values to determine left- and right-edge hex height configuration
-                    // hexgrid contains zero-based arrays so first col, col[0] (ie A) is always even
-                    // cropping height in hexes (via Coord) seems to have no impact
-                    boolean Col1isOdd = indexOfCol1 % 2 == 0 ? false : true;
-                    boolean Col1isEven = !Col1isOdd;
-                    boolean Col2isOdd = indexOfCol2 % 2 == 0 ? false : true;
-                    boolean Col2isEven = !Col2isOdd;
-                    if (Col1isEven) {
-                        toplefthexheight = b.getName().equals("RO") ? "LeftHexHalfHeight" : "LeftHexFullHeight";
-                        toplefthexheight = b.getName().equals("SG") ? toplefthexheight + "Offset" : toplefthexheight;  // SG has top border
-                    } else if (Col1isOdd) {
-                        toplefthexheight = b.getName().equals("RO") ? "LeftHexFullHeight" : "LeftHexHalfHeight";
-                        toplefthexheight = b.getName().equals("SG") ? toplefthexheight + "Offset" : toplefthexheight;   // SG has top border
-                    }
-                    if (Col2isEven) {
-                        toprighthexheight = b.getName().equals("RO") ? "RightHexHalfHeight" : "RightHexFullHeight";
-                    } else if (Col2isOdd) {
-                        toprighthexheight = b.getName().equals("RO") ? "RightHexFullHeight" : "RightHexHalfHeight";
-                    }
-
-                    // handle row cropping exceptions explicitly
-                    if (b.getName().contains("RO") && valueOfRow1 > 0) {
-                        toplefthexheight =  Col1isOdd ? "LeftHexHalfHeight" : "LeftHexFullHeight";
-                    }
-                }
-                // No flipping of HASL Boards
-                if (b.isReversed()) {
-                    JOptionPane.showMessageDialog(null, "Cannot add LOS to a HASL board that is flipped. No update possible at present. Continue without LOS or Re-select Boards with no flipping.",
-                            "Cannot Add LOS to this Map . . . ", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                //Leave this code as may try to add support for flipping later
-                /*// flip values
-                // these values are set/used here and passed to next method (addBoard . . . ) which uses them to flip
-                if (b.isReversed()) {
-                    // hex width
-                    if (b.nearestFullRow) {
-                        fliphexconfig = "FullHexWidth";
-                        toplefthexwidth = "FullHexWidth";
-                    }
-                    if (gridconfigWidth.equals("FullHexWidthRightHalf")) {
-                        fliphexconfig = "FullHexWidthLeftHalf";
-                        toplefthexwidth = "HalfHexWidth";
-                    } else if (gridconfigWidth.equals("FullHexWidthLeftHalf")) {
-                        fliphexconfig = "FullHexWidthRightHalf";
-                        toplefthexwidth = "FullHexWidth";
-                    }
-                    // hex height
-                    toplefthexheight = toprighthexheight.equals("RightHexFullHeight") ? "LeftHexFullHeight" : "LeftHexHalfHeight";
-                    fliphexconfig += toplefthexheight;;
-                }*/
-
-                // set crop variables
-                int boardwidthinhexes = indexOfCol2 - indexOfCol1 + 1;
-                mapheightinhexes = (int) Math.round(mapBoundary.height / b.getHexHeight());
-                if (!(boards.get(0) == null) && b.equals(boards.get(0))) {  // error handling issue#2012
-                    if (toplefthexwidth.contains("HalfHexWidthOffset")) {
-                        passA1centerx = b.getA1CenterX(); // board is not cropped on left edge and A1centerx will include offset
-                    }
-                    else if ((b.getVASLBoardArchive().getBoardName().contains("DaE") || b.getVASLBoardArchive().getBoardName().contains("VotG")) && toplefthexwidth.contains("FullHexWidthOffset")) {
-                        passA1centerx = b.getA1CenterX();
-                    }
-                    else if (toplefthexwidth.contains("FullHexWidth")) {
-                        passA1centerx = b.getHexWidth() / 2;  // board is cropped to a full hex on left side, ignore offset
-                    }
-                    else if (toplefthexwidth.contains("HalfHexWidth")) {
-                        passA1centerx = 0;  // board is cropped to a half hex on left side; ignore offset
-                    }
-
-                }
-                if ((!(vaslboards.get(0) == null)) && b.equals(vaslboards.get(0))) {  // error handling issue#2012
-                    if (toplefthexheight.contains("Offset")) {
-                        passA1centery = toplefthexheight.contains("HalfHeight") ? (b.getA1CenterY() - b.getHexHeight() /2) : b.getA1CenterY();
-                    } else {
-                        passA1centery = toplefthexheight.equals("LeftHexFullHeight") ? b.getHexHeight() / 2 : 0;
-                    }
-                }
-
-                // update map values
-                if (b.bounds().getX() > previousx) {
-                    mapwidthinhexes += previousx == 0 ? boardwidthinhexes : boardwidthinhexes - 1;
-                    previousx += b.bounds().getX();
-                }
-            }
-            // create the map for either a single or multi-board map; missing values just the shell
-            boolean haslnongeo = true;
-            VASLMap = new VASL.LOS.Map.Map(vaslboards, passA1centerx, passA1centery, sharedBoardMetadata.getTerrainTypes(), mapwidthinhexes, mapheightinhexes, mapBoundary, haslnongeo);
-            addHASLBoardsToMap(vaslboards, mod, fliphexconfig);
-            if (VASLMap != null) {
-                mod.warn("VASL LOS Enabled");
-            }
-        }
-        // clean up and fall back to legacy mode if an unexpected exception is thrown
-        catch (Exception e) {
-            setLegacyMode();
-            logError(e.toString());
-            mod.getChatter().send(e.toString());
-        }
     }
 
     private double setA1CenterX(VASLBoard board, String topleftHexWidth) {

@@ -311,7 +311,8 @@ public class Map  {
                     hexGrid[col][row].resetHexsideLocationNames();
                 }
             }
-        } if (b.getName().contains("RO")) {
+        }
+        else if (b.getName().contains("RO")) {
               if (this.A1CenterY == 0) {  //topleft is half height
                 for (int col = 0; col < (startcol + this.width); col++) {
                     hexGrid[col] = new Hex[this.height];  // + (col % 2)]; // add 1 if odd

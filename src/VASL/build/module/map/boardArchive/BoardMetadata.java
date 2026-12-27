@@ -49,6 +49,10 @@ public class BoardMetadata extends AbstractMetadata {
 
     private double A1CenterX = MISSING;  // location of the hex A1 center dot
     private double A1CenterY = MISSING;
+    private double B1CenterX = MISSING;  // location of the hex B1 center dot
+    private double B1CenterY = MISSING;
+    private double ZeroZeroCenterX = MISSING;  // location of the ZeroZero dot (non-0 if perimeter)
+    private double ZeroZeroCenterY = MISSING;
     private double hexWidth = (float) MISSING;
     private double hexHeight = (float) MISSING;
     private int snapScale = MISSING;
@@ -66,6 +70,10 @@ public class BoardMetadata extends AbstractMetadata {
     private static final String boardMetadataAuthorAttr = "author";
     private static final String boardMetadataA1CenterXAttr = "A1CenterX";
     private static final String boardMetadataA1CenterYAttr = "A1CenterY";
+    private static final String boardMetadataB1CenterXAttr = "B1CenterX";
+    private static final String boardMetadataB1CenterYAttr = "B1CenterY";
+    private static final String boardMetadataZeroZeroCenterXAttr = "ZeroZeroCenterX";
+    private static final String boardMetadataZeroZeroCenterYAttr = "ZeroZeroCenterY";
     private static final String boardMetadataHexWidthAttr = "hexWidth";
     private static final String boardMetadataHexHeightAttr = "hexHeight";
     private static final String boardMetadataAltHexGrainAttr = "altHexGrain";
@@ -147,6 +155,18 @@ public class BoardMetadata extends AbstractMetadata {
                 }
                 if(root.getAttribute(boardMetadataA1CenterYAttr) != null){
                     A1CenterY = root.getAttribute(boardMetadataA1CenterYAttr).getDoubleValue();
+                }
+                if(root.getAttribute(boardMetadataB1CenterXAttr)!= null){
+                    B1CenterX = root.getAttribute(boardMetadataB1CenterXAttr).getDoubleValue();
+                }
+                if(root.getAttribute(boardMetadataB1CenterYAttr) != null){
+                    B1CenterY = root.getAttribute(boardMetadataB1CenterYAttr).getDoubleValue();
+                }
+                if(root.getAttribute(boardMetadataZeroZeroCenterXAttr)!= null){
+                    ZeroZeroCenterX = root.getAttribute(boardMetadataZeroZeroCenterXAttr).getDoubleValue();
+                }
+                if(root.getAttribute(boardMetadataZeroZeroCenterYAttr) != null){
+                    ZeroZeroCenterY = root.getAttribute(boardMetadataZeroZeroCenterYAttr).getDoubleValue();
                 }
                 if(root.getAttribute(boardMetadataHexHeightAttr) != null){
                     hexHeight = root.getAttribute(boardMetadataHexHeightAttr).getDoubleValue();
@@ -415,6 +435,35 @@ public class BoardMetadata extends AbstractMetadata {
     public double getA1CenterY() {
         return A1CenterY;
     }
+
+    /**
+     * @return x location of the B1 center hex dot
+     */
+    public double getB1CenterX() {
+        return B1CenterX;
+    }
+
+    /**
+     * @return y location of the B1 center hex dot
+     */
+    public double getB1CenterY() {
+        return B1CenterY;
+    }
+
+    /**
+     * @return x location of the B1 center hex dot
+     */
+    public double getZeroZeroCenterX() {
+        return ZeroZeroCenterX;
+    }
+
+    /**
+     * @return y location of the B1 center hex dot
+     */
+    public double getZeroZeroCenterY() {
+        return ZeroZeroCenterY;
+    }
+
 
     /**
      * @return hex width in pixels

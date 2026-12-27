@@ -86,6 +86,34 @@ public class VASLBoard extends ASLBoard {
     }
 
     /**
+     * @return x location of the B1 center hex dot
+     */
+    public double getB1CenterX() {
+        return VASLBoardArchive.getB1CenterX();
+    }
+
+    /**
+     * @return y location of the B1 center hex dot
+     */
+    public double getB1CenterY() {
+        return VASLBoardArchive.getB1CenterY();
+    }
+
+    /**
+     * @return x location of the zerozero dot (non-0 if perimeter)
+     */
+    public double getZeroZeroX() {
+        return VASLBoardArchive.getZeroZeroCenterX();
+    }
+
+    /**
+     * @return y location of the zerozero dot (non-0 if perimeter)
+     */
+    public double getZeroZeroY() {
+        return VASLBoardArchive.getZeroZeroCenterY();
+    }
+
+    /**
      * Is the board cropped?
      */
     public boolean isCropped() {

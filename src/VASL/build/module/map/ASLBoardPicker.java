@@ -887,6 +887,8 @@ public class ASLBoardPicker extends BoardPicker implements ActionListener  {
     protected String setBoardType(String name){
       if (name.contains("Starter Kit")){
          return "Starter Kit";
+      } else if (name.contains("HASL")){
+         return "HASL";
       }
       return "";
     }

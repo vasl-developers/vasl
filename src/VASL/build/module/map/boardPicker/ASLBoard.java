@@ -637,7 +637,7 @@ public class ASLBoard extends Board {
     public void setBoardType(String bdtype){
         boardType = bdtype;
     }
-    protected String getBoardType(){
+    public String getBoardType(){
         return boardType;
     }
 }
