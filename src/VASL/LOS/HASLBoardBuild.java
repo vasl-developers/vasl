@@ -107,12 +107,13 @@ public class HASLBoardBuild implements LOSMapBuild {
                 toplefthexheight = (centerY == 0) ? "A1HalfHexHeight"
                         : (centerY == halfHeight) ? "A1FullHexHeight"
                         : (centerY > 0 && centerY < halfHeight) ? "A1HalfHexHeightOffset"
+                        : (centerY > halfHeight) ? "A1FullHexHeightOffset"
                         : (centerY == hexheight) ? "A0HalfHexHeight"
                         : (centerY == hexheight + halfHeight) ? "A0FullHexHeight"
                         : toplefthexheight;
 
                 // second column begins with B0 or B1
-                centerY = (int) Math.floor(b.getB1CenterY() - zerozero.getY());
+                centerY = (int) Math.floor(b.getB1CenterY());  //  - zerozero.getY());
                 halfHeight = (int)Math.floor(b.getHexHeight() / 2.0);
                 B0istrue =  (centerY == hexheight) ? true
                         : (centerY == hexheight + halfHeight) ? true
